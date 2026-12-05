@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f26b1d">
+<meta name="author" content="MHB Solutions">
 <title>Amsterdam · Neerlandés</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -89,6 +90,8 @@ table.t td:last-child{width:44px}
 .bub .nl{font-size:16px}
 .bub.on{outline:2px solid var(--ac)}
 .hidetr .tr{display:none}
+.foot{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.6px;margin:26px 0 6px}
+.foot b{color:var(--ac);font-weight:700}
 .res .big{font-size:44px;font-weight:800;color:var(--ac)}
 .cheer{color:var(--ok);font-weight:700;margin-top:6px;animation:pop .35s ease}
 .cheer small{color:var(--mut);font-weight:400}
@@ -214,7 +217,8 @@ VIEWS.route=()=>{
   const done=R.done.includes(st.i), cur=st.i===R.cur, lock=!done&&st.i>R.cur;
   return `<button class="li ${lock?'lock':''}" data-st="${st.i}"><span class="emo ${done?'done':cur?'cur':lock?'lk':''}">${st.sit?st.sit.icon:ST_ICON[st.i]}${done?'<span class="ck">✓</span>':''}</span>
   <span class="t"><span class="nl" style="font-size:15px">${st.i+1}. ${esc(st.title)}</span><br><span class="es">${st.sub}</span></span>
-  <span class="r">${done?'Hecha':cur?'Actual':''}</span></button>`}).join('')}</div>`;
+  <span class="r">${done?'Hecha':cur?'Actual':''}</span></button>`}).join('')}</div>
+ <p class="foot"><b>MHB Solutions</b> · 2026</p>`;
  const c=$('#cont'); if(c)c.onclick=()=>{const n=nextStep(R.cur);n?go('step',[R.cur,n.k]):go('stage',R.cur)};
  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
   const i=+b.dataset.st; if(i>R.cur&&!R.done.includes(i)){alertBox(`Completa o salta la etapa ${R.cur+1} para desbloquear esta.`);return}
