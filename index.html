@@ -90,6 +90,26 @@ table.t td:last-child{width:44px}
 .bub .nl{font-size:16px}
 .bub.on{outline:2px solid var(--ac)}
 .hidetr .tr{display:none}
+.intro{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#f26b1d 0%,#ff8f2e 55%,#ffb43c 100%);color:#fff;display:flex;flex-direction:column;padding:22px 24px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+.intro .sl{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:480px;margin:0 auto;width:100%;animation:pop .35s ease}
+.intro .em{font-size:68px;line-height:1;margin-bottom:14px}
+.intro h2{font-size:32px;color:#fff;margin:0}
+.intro .nls{font-size:15px;opacity:.9;font-style:italic;margin:2px 0 16px}
+.intro p{font-size:17px;line-height:1.5;margin:0 0 12px}
+.intro ul{list-style:none;padding:0;margin:4px 0 12px}
+.intro li{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;margin-bottom:7px;font-size:15px;line-height:1.4}
+.intro li b{font-weight:700}
+.intro .dots{display:flex;gap:7px;justify-content:center;margin:12px 0 14px}
+.intro .dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.45);transition:width .2s}
+.intro .dots i.on{background:#fff;width:24px}
+.intro .bw{background:#fff;color:#c2410c;box-shadow:0 4px 14px rgba(120,40,0,.25)}
+.intro .bg{background:rgba(255,255,255,.2);color:#fff}
+.intro .skip{position:absolute;top:14px;right:16px;background:none;border:0;color:#fff;opacity:.9;font-size:15px;padding:6px}
+.intro .brand{text-align:center;font-size:12px;letter-spacing:.8px;opacity:.85}
+.intro .say{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:20px;padding:8px 14px;font-size:15px;margin:2px 0 12px}
+header button+button{margin-left:8px}
+#helpBtn{width:32px;padding:4px 0;font-weight:700}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:70;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .foot{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.6px;margin:26px 0 6px}
 .foot b{color:var(--ac);font-weight:700}
 .res .big{font-size:44px;font-weight:800;color:var(--ac)}
@@ -104,7 +124,7 @@ table.t td:last-child{width:44px}
 </style>
 </head>
 <body>
-<header><h1>🌷 Amsterdam</h1><button id="speedBtn">🔊 Voz</button></header>
+<header><h1>🌷 Amsterdam</h1><button id="helpBtn" aria-label="Ayuda">?</button><button id="speedBtn">🔊 Voz</button></header>
 <main id="app"></main>
 <nav>
  <button data-v="route" class="on"><span>🧭</span>Ruta</button>
@@ -190,6 +210,7 @@ function voiceWarn(){
  return '';
 }
 $('#speedBtn').onclick=()=>go('voz');
+$('#helpBtn').onclick=()=>showIntro(0);
 const TEST_PHRASE='Goedemorgen! Een koffie, alstublieft.';
 function viewVoz(){
  const v='speechSynthesis' in window?nlVoices():[];
@@ -558,8 +579,63 @@ VIEWS.practice=()=>{
  loop();
 };
 
+// ================= Intro =================
+const INTRO=[
+ {em:'🌷',t:'Welkom!',nl:'Bienvenido',body:`<p>Tu compañero para defenderte en neerlandés en Ámsterdam. Funciona <b>sin conexión</b> y a tu ritmo.</p>
+  <button class="say" data-isay="Welkom in Amsterdam! Veel plezier.">${SPK} Welkom in Amsterdam!</button>
+  <ul><li>📚 <b>Las 500 palabras más usadas</b>: cerca del 65 % de lo que vas a leer y oír.</li>
+  <li>💬 <b>12 situaciones reales</b>: tren, hotel, bar, súper, de visita en una casa…</li>
+  <li>🎓 <b>12 lecciones</b> de gramática mínima, sin agobios.</li></ul>`},
+ {em:'🧭',t:'Tu ruta',nl:'Stap voor stap · paso a paso',body:`<p><b>20 etapas</b> de unos 20 minutos. Pulsa <b>Continuar</b> y la app te dice qué toca.</p>
+  <ul><li>💬 Situación → 🎓 Lección → 📖 Vocabulario</li>
+  <li>🃏 Tarjetas → 🎧 Escuchar → ✍️ Escribir</li>
+  <li>✅ <b>Examen</b>: con 12 de 15 pasas a la siguiente etapa. Si te atascas, puedes saltarla.</li>
+  <li>🔁 Lo que fallas vuelve en el repaso de la etapa siguiente.</li></ul>`},
+ {em:'🎧',t:'Prepara la voz',nl:'Luister goed · escucha bien',body:`<p>La app habla con la voz de tu móvil. Antes del vuelo:</p>
+  <ul><li>⚙️ Ajustes → Texto a voz → motor <b>Servicios de voz de Google</b>.</li>
+  <li>⬇️ Instala <b>Nederlands (Nederland)</b>. Ahí puedes elegir voz de chico o de chica.</li>
+  <li>✈️ En la app, botón <b>🔊 Voz</b>: elige voces marcadas <b>«sin conexión»</b>.</li>
+  <li>🎧 Lleva auriculares: en el avión el altavoz no se oye.</li></ul>
+  <button class="say" data-isay="Goedemorgen! Een koffie, alstublieft.">${SPK} Probar la voz</button>`}
+];
+function showIntro(i){
+ let cur=i||0; document.querySelectorAll('.intro').forEach(x=>x.remove());
+ const el=document.createElement('div'); el.className='intro'; document.body.appendChild(el);
+ const close=to=>{store.set('introSeen',true);el.remove();if(window.speechSynthesis)speechSynthesis.cancel();go(to||'route')};
+ const draw=()=>{const s=INTRO[cur], last=cur===INTRO.length-1;
+  el.innerHTML=`<button class="skip">${last?'':'Saltar'}</button><div class="sl"><div class="em">${s.em}</div><h2>${s.t}</h2><div class="nls">${s.nl}</div>${s.body}</div>
+  <div class="dots">${INTRO.map((_,k)=>`<i class="${k===cur?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="margin:0 0 12px">${cur>0?'<button class="btn bg" data-n="-1" style="flex:0 0 30%">‹ Atrás</button>':''}
+  ${last?'<button class="btn bg" data-voz style="flex:0 0 auto">Elegir voz</button><button class="btn bw" data-go>Empezar 🚀</button>':'<button class="btn bw" data-n="1">Siguiente ›</button>'}</div>
+  <div class="brand">MHB Solutions</div>`;
+  el.querySelector('.skip').onclick=()=>{if(!last)close()};
+  el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{cur=Math.max(0,Math.min(INTRO.length-1,cur+ +b.dataset.n));draw()});
+  el.querySelectorAll('[data-isay]').forEach(b=>b.onclick=()=>say(b.dataset.isay));
+  const g=el.querySelector('[data-go]'); if(g)g.onclick=()=>close('route');
+  const v=el.querySelector('[data-voz]'); if(v)v.onclick=()=>close('voz');
+ };
+ let x0=null; el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ el.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
+  if(Math.abs(dx)>60){cur=Math.max(0,Math.min(INTRO.length-1,cur+(dx<0?1:-1)));draw()}});
+ draw();
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),4000)}
+
 go('route');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(!store.get('introSeen',false))showIntro(0);
+
+// ================= Actualizaciones =================
+// Si llega una versión nueva justo al abrir, se recarga sola una vez; si llega más tarde, avisa.
+if('serviceWorker' in navigator){
+ const t0=Date.now(), had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('sw.js');
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!had)return;
+  let done=false; try{done=sessionStorage.getItem('upd')==='1';sessionStorage.setItem('upd','1')}catch(e){}
+  if(!done&&Date.now()-t0<15000&&!document.querySelector('.intro'))location.reload();
+  else toast('App actualizada ✓ Se aplicará al volver a abrirla');
+ });
+}
 </script>
 </body>
 </html>
