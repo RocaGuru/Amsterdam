@@ -104,7 +104,7 @@ table.t td:last-child{width:44px}
 </style>
 </head>
 <body>
-<header><h1>🌷 Amsterdam</h1><button id="speedBtn">Voz lenta</button></header>
+<header><h1>🌷 Amsterdam</h1><button id="speedBtn">🔊 Voz</button></header>
 <main id="app"></main>
 <nav>
  <button data-v="route" class="on"><span>🧭</span>Ruta</button>
@@ -169,23 +169,49 @@ function completeStage(s){if(!R.done.includes(s))R.done.push(s);if(R.cur===s&&s<
 
 // ================= Voz =================
 let voice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function utt(t,pitch){const u=new SpeechSynthesisUtterance(strip(t).replace(/___/g,''));u.lang='nl-NL';if(voice)u.voice=voice;u.rate=slow?0.7:1;if(pitch)u.pitch=pitch;return u}
-function say(t,pitch){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); speechSynthesis.speak(utt(t,pitch)) }
+const nlVoices=()=>speechSynthesis.getVoices().filter(x=>/^nl/i.test(x.lang)).sort((a,b)=>(b.localService-a.localService)||(/nl[-_]NL/i.test(b.lang)-/nl[-_]NL/i.test(a.lang)));
+let voice2=null;   // segunda voz para «Ellos» en los diálogos
+function pickVoice(){const v=nlVoices(), saved=store.get('voiceURI',null), saved2=store.get('voiceURI2',null);
+ voice=v.find(x=>x.voiceURI===saved)||v[0]||null;
+ const others=v.filter(x=>x!==voice);
+ voice2=others.find(x=>x.voiceURI===saved2)||others.find(x=>x.localService&&x.lang===(voice&&voice.lang))||others.find(x=>x.localService)||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{pickVoice();if(document.querySelector('[data-voz]'))viewVoz()}}
+function utt(t,pitch,vo){const u=new SpeechSynthesisUtterance(strip(t).replace(/___/g,''));u.lang='nl-NL';const vv=vo||voice;if(vv){u.voice=vv;u.lang=vv.lang};u.rate=slow?0.85:1;if(pitch)u.pitch=pitch;return u}
+function say(t,pitch,vo){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); speechSynthesis.speak(utt(t,pitch,vo)) }
+// voz según quién habla en un diálogo: B = tú (voz 1), A = ellos (voz 2, o tono distinto si no hay segunda voz)
+const whoArgs=w=>w==='A'?(voice2?[undefined,voice2]:[1.15,undefined]):[undefined,undefined];
+const sayAs=(t,w)=>say(t,...whoArgs(w));
 // lee varias líneas seguidas; onLine(i) marca la que suena
 function sayLines(lines,onLine){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel();
- lines.forEach(([t,p],i)=>{const u=utt(t,p);u.onstart=()=>onLine&&onLine(i);if(i===lines.length-1)u.onend=()=>onLine&&onLine(-1);speechSynthesis.speak(u)}) }
+ lines.forEach(([t,w],i)=>{const u=utt(t,...whoArgs(w));u.onstart=()=>onLine&&onLine(i);if(i===lines.length-1)u.onend=()=>onLine&&onLine(-1);speechSynthesis.speak(u)}) }
 function voiceWarn(){
  if(!('speechSynthesis' in window))return '<div class="warn">Este navegador no tiene voz. Usa Chrome.</div>';
  if(!voice&&speechSynthesis.getVoices().length)return '<div class="warn">No hay voz en neerlandés instalada. Ajustes → Ajustes adicionales → Accesibilidad → Texto a voz → motor de Google → instalar Neerlandés.</div>';
  return '';
 }
-const updSpeed=()=>$('#speedBtn').textContent=slow?'Voz lenta':'Voz normal';
-$('#speedBtn').onclick=()=>{slow=!slow;store.set('slow',slow);updSpeed()};updSpeed();
+$('#speedBtn').onclick=()=>go('voz');
+const TEST_PHRASE='Goedemorgen! Een koffie, alstublieft.';
+function viewVoz(){
+ const v='speechSynthesis' in window?nlVoices():[];
+ app.innerHTML=`<h2 data-voz>Voz</h2><p class="sub">Elige la que suene más natural. Las marcadas «sin conexión» funcionan en el avión.</p>
+ <h3>Velocidad</h3><div class="seg"><button data-sp="1" class="${slow?'on':''}">Lenta</button><button data-sp="0" class="${slow?'':'on'}">Normal</button></div>
+ <h3>Voces en neerlandés de tu móvil</h3>
+ ${v.length?`<div class="list">${v.map((x,i)=>`<div class="li"><button class="ic" data-try="${i}">${SPK}</button><span class="t"><span class="nl" style="font-size:15px">${esc(x.name)}</span><br><span class="es">${esc(x.lang)} · ${x.localService?'sin conexión':'necesita internet'}</span></span>
+  <button class="btn ${voice===x?'ac':'sec'}" data-use="${i}" style="flex:0 0 auto;padding:8px 10px;font-size:13px">Voz 1</button><button class="btn ${voice2===x?'ac':'sec'}" data-use2="${i}" style="flex:0 0 auto;padding:8px 10px;font-size:13px">Voz 2</button></div>`).join('')}</div>
+ <p class="es"><b>Voz 1</b>: la principal y la tuya en los diálogos. <b>Voz 2</b>: la otra persona en los diálogos. ${v.length<2?'Solo tienes una voz: la otra persona sonará con un tono distinto.':''}</p>`
+ :'<div class="warn">No hay voces en neerlandés instaladas. Ajustes → Ajustes adicionales → Accesibilidad → Texto a voz → motor Google → ⚙️ → Instalar datos de voz → Nederlands.</div>'}
+ <div class="tip">Si todas suenan robóticas: en Ajustes → Texto a voz, comprueba que el motor sea <b>Servicios de voz de Google</b> y actualízalo desde Play Store.</div>
+ <div class="row"><button class="btn sec" id="vb">‹ Volver a la ruta</button></div>`;
+ app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{slow=b.dataset.sp==='1';store.set('slow',slow);VIEWS.voz();say(TEST_PHRASE)});
+ app.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const old=voice;voice=v[+b.dataset.try];say(TEST_PHRASE);voice=old});
+ app.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{voice=v[+b.dataset.use];store.set('voiceURI',voice.voiceURI);if(voice2===voice){voice2=null;store.set('voiceURI2',null)}viewVoz();say(TEST_PHRASE)});
+ app.querySelectorAll('[data-use2]').forEach(b=>b.onclick=()=>{const x=v[+b.dataset.use2];if(x===voice)return;voice2=x;store.set('voiceURI2',x.voiceURI);viewVoz();say('Hallo! Wat mag het zijn?',undefined,voice2)});
+ $('#vb').onclick=()=>go('route');
+};
 
 // ================= Navegación =================
 const VIEWS={}, TAB={stage:'route',step:'route',cat:'explore',sit:'explore',lesson:'lessons'};
+VIEWS.voz=viewVoz;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function go(v,arg){
  const tab=TAB[v]||v;
@@ -429,7 +455,6 @@ VIEWS.cat=id=>{
 };
 
 // ================= Situaciones =================
-const P_A=1.15, P_B=0.9;   // tono distinto para cada persona
 VIEWS.sit=id=>{
  const x=SITS.find(s=>s.id===id);
  app.innerHTML=`<button class="back">‹ Explorar</button><h2>${x.icon} ${esc(x.title)}</h2><div id="sx" style="margin-top:12px"></div>`;
@@ -445,8 +470,8 @@ function renderSituation(x,box){
  <h3>Frases clave</h3>${wordList(SITW.filter(w=>w.cat==='sit-'+x.id))}
  <h3>¿Qué dirías tú?</h3><div class="sd"></div>`;
  const bubs=box.querySelectorAll('.bub'), mark=i=>bubs.forEach((b,k)=>b.classList.toggle('on',k===i));
- bubs.forEach(b=>b.onclick=()=>{const d=D[+b.dataset.b];say(d[1],d[0]==='A'?P_A:P_B)});
- box.querySelector('[data-a=play]').onclick=()=>sayLines(D.map(d=>[d[1],d[0]==='A'?P_A:P_B]),mark);
+ bubs.forEach(b=>b.onclick=()=>{const d=D[+b.dataset.b];sayAs(d[1],d[0])});
+ box.querySelector('[data-a=play]').onclick=()=>sayLines(D.map(d=>[d[1],d[0]]),mark);
  const tb=box.querySelector('[data-a=tr]'); tb.onclick=()=>{const h=box.classList.toggle('hidetr');tb.textContent=h?'Ver traducción':'Ocultar traducción'};
  runSitDrill(D,box.querySelector('.sd'));
 }
@@ -459,12 +484,12 @@ function runSitDrill(D,box){
   const i=order[k], a=D[i][1], opts=shuffle([a,...shuffle(mine.filter(m=>m!==a)).slice(0,2)]);
   box.innerHTML=`<div class="meta"><span>${k+1} / ${order.length}</span></div><div class="card" style="min-height:110px"><div class="es">Te dicen:</div><div class="big" style="font-size:20px">${esc(D[i-1][1])}</div><button class="ic" data-a="s">${SPK}</button></div><p class="es">Elige tu respuesta:</p>`+
    opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
-  box.querySelector('[data-a=s]').onclick=()=>say(D[i-1][1],P_A); say(D[i-1][1],P_A);
+  box.querySelector('[data-a=s]').onclick=()=>sayAs(D[i-1][1],'A'); sayAs(D[i-1][1],'A');
   let done=false;
   box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(done)return; done=true; const good=b.dataset.o===a; if(good)ok++;
    box.querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===a)x.classList.add('ok')}); if(!good)b.classList.add('ko');
    const tr=document.createElement('p');tr.className='es';tr.innerHTML=`«${esc(D[i][2])}»`+(good?cheer():'');box.appendChild(tr);
-   say(a,P_B); setTimeout(()=>{if(box.isConnected){k++;draw()}},good?1700:3000)});
+   sayAs(a,'B'); setTimeout(()=>{if(box.isConnected){k++;draw()}},good?1700:3000)});
  };
  draw();
 }

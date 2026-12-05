@@ -1,4 +1,4 @@
-const CACHE = 'amsterdam-v6';
+const CACHE = 'amsterdam-v8';
 const FILES = ['./', 'index.html', 'data.js', 'lessons.js', 'top.js', 'situations.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => {
