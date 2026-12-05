@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f26b1d">
+<meta name="author" content="MHB Solutions">
+<title>Amsterdam · Neerlandés</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ac:#f26b1d;--bl:#21468b;--bg:#fbf6ef;--card:#fff;--tx:#1f2328;--mut:#6b6b6b;--ln:#ece6dc;--ok:#1f9d55;--ko:#d64545;--soft:#fff1e3}
+@media (prefers-color-scheme:dark){:root{--ac:#ff8a3d;--bl:#5b8ee6;--bg:#15130f;--card:#201d19;--tx:#efeae3;--mut:#a39c92;--ln:#332e27;--ok:#3fb36b;--ko:#e05252;--soft:#2c241b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:72px;font-size:16px}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#f26b1d,#ff9b3d);color:#fff;padding:13px 16px;display:flex;align-items:center}
+header h1{font-size:17px;font-weight:600;margin:0;flex:1;letter-spacing:.3px}
+header button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;font-size:13px;opacity:.85}
+main{padding:16px;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 0 10px;font-size:12px;border-top:2px solid transparent;margin-top:-1px}
+nav button.on{color:var(--ac);font-weight:700;border-top-color:var(--ac)}
+nav button span{display:block;font-size:19px;margin-bottom:2px}
+h2{font-size:21px;margin:2px 0 4px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:22px 0 8px;font-weight:600}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.list{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(80,50,20,.06)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ln);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--tx);text-align:left;font-size:16px}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;min-width:0}
+.li .r{color:var(--mut);font-size:13px;white-space:nowrap}
+.li.lock{color:var(--mut)}
+.num{width:26px;height:26px;border-radius:50%;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;color:var(--mut)}
+.num.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.num.cur{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.emo{width:38px;height:38px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;position:relative}
+.emo.done{background:#dff3e6}.emo.cur{background:var(--ac);box-shadow:0 0 0 3px #ffd7bd}
+.emo .ck{position:absolute;right:-4px;bottom:-4px;background:var(--ok);color:#fff;border-radius:50%;width:17px;height:17px;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.emo.lk{filter:grayscale(1);opacity:.5}
+.nl{font-size:17px;font-weight:600}
+.es{color:var(--mut);font-size:14px}
+.pr{color:var(--ac);font-size:13px}
+.ic{border:1px solid var(--ln);background:var(--card);border-radius:8px;width:40px;height:40px;flex:none;color:var(--tx);display:flex;align-items:center;justify-content:center;padding:0}
+.ic.big{width:72px;height:72px;border-radius:50%;margin:8px auto}
+.ic.big svg{width:30px;height:30px}
+.star{border:0;background:none;width:30px;font-size:18px;color:var(--mut)}
+.back{border:0;background:none;color:var(--mut);font-size:15px;padding:0 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:0 2px 6px rgba(80,50,20,.07);min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;user-select:none}
+.card .big{font-size:27px;font-weight:700;margin:6px 0;word-break:break-word}
+.row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;background:var(--bl);color:#fff;font-weight:600}
+.btn.ac{background:linear-gradient(120deg,#f26b1d,#ff9b3d);color:#fff;box-shadow:0 3px 10px rgba(242,107,29,.3)}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.btn.link{background:none;color:var(--mut);font-weight:400;font-size:14px;text-decoration:underline}
+select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--ln);font-size:15px;background:var(--card);color:var(--tx);margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--ln);border-radius:12px;padding:13px 14px;margin-top:8px;font-size:17px;background:var(--card);color:var(--tx)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.ko{background:var(--ko);border-color:var(--ko);color:#fff}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:8px}
+.bar{height:4px;background:var(--ln);border-radius:2px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.warn{border:1px solid #d9a400;background:#fff8db;color:#5c4500;border-radius:8px;padding:11px;font-size:14px;margin-bottom:12px}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:10px;line-height:1.55}
+.tip{background:var(--soft);border-radius:8px;padding:12px;font-size:14px;line-height:1.5;margin:10px 0}
+input.f{width:100%;padding:12px;border-radius:8px;border:1px solid var(--ln);font-size:17px;margin-bottom:10px;background:var(--card);color:var(--tx)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;border:0;border-right:1px solid var(--ln);padding:9px 2px;background:var(--card);color:var(--tx);font-size:14px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--bl);color:#fff}
+.ans{min-height:56px;border:1px dashed var(--mut);border-radius:8px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.ans.good{border:2px solid var(--ok)}.ans.bad{border:2px solid var(--ko)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tile{border:1px solid var(--ln);border-bottom-width:3px;border-radius:10px;min-width:42px;padding:9px 11px;font-size:19px;font-weight:600;background:var(--card);color:var(--tx)}
+.tile.used{visibility:hidden}
+.ans .tile{background:var(--soft)}
+.sol{font-size:22px;font-weight:700;margin:4px 0}
+.sol .g{color:var(--ok)}.sol .r{color:var(--ko);text-decoration:underline}
+table.t{width:100%;border-collapse:collapse}
+table.t td{padding:9px 4px;border-bottom:1px solid var(--ln);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:600}
+table.t td:last-child{width:44px}
+.res{text-align:center;padding:26px 10px}
+.dlg{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.bub{max-width:86%;background:var(--card);border:1px solid var(--ln);border-radius:16px 16px 16px 4px;padding:9px 12px;align-self:flex-start;cursor:pointer}
+.bub.me{align-self:flex-end;background:#e8effb;border-color:#cfdcf3;border-radius:16px 16px 4px 16px}
+@media (prefers-color-scheme:dark){.bub.me{background:#1e2a3d;border-color:#2c3d58}}
+.bub .who{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.bub .nl{font-size:16px}
+.bub.on{outline:2px solid var(--ac)}
+.hidetr .tr{display:none}
+.foot{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.6px;margin:26px 0 6px}
+.foot b{color:var(--ac);font-weight:700}
+.res .big{font-size:44px;font-weight:800;color:var(--ac)}
+.cheer{color:var(--ok);font-weight:700;margin-top:6px;animation:pop .35s ease}
+.cheer small{color:var(--mut);font-weight:400}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:50;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.hero{background:linear-gradient(120deg,#21468b,#3b6cc4);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:center}
+.hero .big{font-size:30px;font-weight:800}
+.hero small{opacity:.85}
+</style>
+</head>
+<body>
+<header><h1>🌷 Amsterdam</h1><button id="speedBtn">🔊 Voz</button></header>
+<main id="app"></main>
+<nav>
+ <button data-v="route" class="on"><span>🧭</span>Ruta</button>
+ <button data-v="explore"><span>📚</span>Explorar</button>
+ <button data-v="lessons"><span>🎓</span>Lecciones</button>
+ <button data-v="practice"><span>🎯</span>Practicar</button>
+</nav>
+<script src="data.js"></script>
+<script src="top.js"></script>
+<script src="lessons.js"></script>
+<script src="situations.js"></script>
+<script>
+// ================= Base =================
+const $=s=>document.querySelector(s), app=$('#app');
+const SPK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>s.replace(/\s*\(.*?\)\s*/g,' ').replace(/…/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>strip(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const isPhrase=w=>/\s/.test(strip(w.nl).replace(/^(de|het|een) /i,''));
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+const TOPW=TOP.map((t,i)=>({nl:t[0],es:t[1],pr:t[2],cat:'top',rank:i+1}));
+const THEME=CATS.flatMap(c=>c.items.map(i=>({es:i[0],nl:i[1],pr:i[2],cat:c.id})));
+const SITW=SITS.flatMap(s=>s.phrases.map(p=>({es:p[0],nl:p[1],pr:p[2],cat:'sit-'+s.id})));
+const ALL=[...TOPW,...THEME,...SITW];
+const UNIQUE=(()=>{const s=new Set();return ALL.filter(w=>!s.has(w.nl)&&s.add(w.nl))})();
+let favs=new Set(store.get('favs',[])), fails=new Set(store.get('fails',[])), slow=store.get('slow',true);
+function markFail(w,bad){bad?fails.add(w.nl):fails.delete(w.nl);store.set('fails',[...fails])}
+
+// ================= Ruta =================
+const PH_ORDER=['saludos','expresiones','comida','ciudad','hotel','personas','verbos','tiempo','adjetivos','emergencias','numeros','colores','frecuentes'];
+const PHRASES=PH_ORDER.flatMap(c=>THEME.filter(w=>w.cat===c&&isPhrase(w)));
+const NST=20, WPS=25;
+const STAGES=Array.from({length:NST},(_,i)=>{
+ const a=Math.round(i*PHRASES.length/NST), b=Math.round((i+1)*PHRASES.length/NST);
+ const words=TOPW.slice(i*WPS,(i+1)*WPS), phrases=PHRASES.slice(a,b), sit=SITS[i]||null;
+ const sitw=sit?SITW.filter(w=>w.cat==='sit-'+sit.id):[];
+ return {i,lesson:LESSONS[i]||null,sit,words,phrases,sitw,items:[...words,...phrases,...sitw],
+  title:LESSONS[i]?LESSONS[i].title:(sit?sit.title:'Vocabulario y frases'),
+  sub:(sit&&LESSONS[i]?`${sit.icon} ${sit.title} · `:'')+`Palabras ${i*WPS+1}–${(i+1)*WPS}`};
+});
+const PASS=0.8, EXAM_N=15;
+const ST_ICON=['🗣️','👋','🟠','🟢','🔁','⚡','🚫','❓','📦','✨','🔑','⏰','🍟','🚲','🧀','🌷','🛍️','🚤','🎨','🏁'];
+const CHEERS=[['Goed zo!','¡Muy bien!'],['Top!','¡Genial!'],['Prima!','¡Estupendo!'],['Lekker bezig!','¡Vas fenomenal!'],['Super!','¡Súper!'],['Heel goed!','¡Muy bien!'],['Knap!','¡Bien hecho!']];
+const cheer=()=>{const c=CHEERS[Math.random()*CHEERS.length|0];return `<div class="cheer">${c[0]} <small>${c[1]}</small></div>`};
+function confetti(){const cols=['#f26b1d','#21468b','#ae1c28','#ffc93c','#1f9d55'];for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
+let R=store.get('route',{cur:0,done:[],steps:{}});
+const saveR=()=>store.set('route',R);
+function stepsOf(s){
+ const st=STAGES[s], L=[];
+ if(s>0)L.push({k:'repaso',t:'Repaso de fallos'});
+ if(st.sit)L.push({k:'situacion',t:'Situación: '+st.sit.title});
+ if(st.lesson)L.push({k:'leccion',t:'Lección: '+st.lesson.title});
+ L.push({k:'vocab',t:`Vocabulario (${st.items.length})`},{k:'tarjetas',t:'Tarjetas'},{k:'escuchar',t:'Escuchar (10)'},{k:'escribir',t:'Escribir (8)'},{k:'examen',t:`Examen (${EXAM_N} preguntas, aprobar con ${Math.ceil(EXAM_N*PASS)})`});
+ return L;
+}
+const stepDone=(s,k)=>(R.steps[s]||[]).includes(k);
+function markStep(s,k){R.steps[s]=R.steps[s]||[];if(!R.steps[s].includes(k))R.steps[s].push(k);saveR()}
+function nextStep(s){return stepsOf(s).find(x=>!stepDone(s,x.k))}
+function completeStage(s){if(!R.done.includes(s))R.done.push(s);if(R.cur===s&&s<NST-1)R.cur=s+1;saveR()}
+
+// ================= Voz =================
+let voice=null;
+const nlVoices=()=>speechSynthesis.getVoices().filter(x=>/^nl/i.test(x.lang)).sort((a,b)=>(b.localService-a.localService)||(/nl[-_]NL/i.test(b.lang)-/nl[-_]NL/i.test(a.lang)));
+function pickVoice(){const v=nlVoices(), saved=store.get('voiceURI',null);voice=v.find(x=>x.voiceURI===saved)||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{pickVoice();if(document.querySelector('[data-voz]'))viewVoz()}}
+function utt(t,pitch){const u=new SpeechSynthesisUtterance(strip(t).replace(/___/g,''));u.lang='nl-NL';if(voice)u.voice=voice;u.rate=slow?0.85:1;if(pitch)u.pitch=pitch;return u}
+function say(t,pitch){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); speechSynthesis.speak(utt(t,pitch)) }
+// lee varias líneas seguidas; onLine(i) marca la que suena
+function sayLines(lines,onLine){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel();
+ lines.forEach(([t,p],i)=>{const u=utt(t,p);u.onstart=()=>onLine&&onLine(i);if(i===lines.length-1)u.onend=()=>onLine&&onLine(-1);speechSynthesis.speak(u)}) }
+function voiceWarn(){
+ if(!('speechSynthesis' in window))return '<div class="warn">Este navegador no tiene voz. Usa Chrome.</div>';
+ if(!voice&&speechSynthesis.getVoices().length)return '<div class="warn">No hay voz en neerlandés instalada. Ajustes → Ajustes adicionales → Accesibilidad → Texto a voz → motor de Google → instalar Neerlandés.</div>';
+ return '';
+}
+$('#speedBtn').onclick=()=>go('voz');
+const TEST_PHRASE='Goedemorgen! Een koffie, alstublieft.';
+function viewVoz(){
+ const v='speechSynthesis' in window?nlVoices():[];
+ app.innerHTML=`<h2 data-voz>Voz</h2><p class="sub">Elige la que suene más natural. Las marcadas «sin conexión» funcionan en el avión.</p>
+ <h3>Velocidad</h3><div class="seg"><button data-sp="1" class="${slow?'on':''}">Lenta</button><button data-sp="0" class="${slow?'':'on'}">Normal</button></div>
+ <h3>Voces en neerlandés de tu móvil</h3>
+ ${v.length?`<div class="list">${v.map((x,i)=>`<div class="li"><button class="ic" data-try="${i}">${SPK}</button><span class="t"><span class="nl" style="font-size:15px">${esc(x.name)}</span><br><span class="es">${esc(x.lang)} · ${x.localService?'sin conexión':'necesita internet'}</span></span>
+  <button class="btn ${voice===x?'ac':'sec'}" data-use="${i}" style="flex:0 0 auto;padding:8px 12px;font-size:14px">${voice===x?'En uso':'Usar'}</button></div>`).join('')}</div>`
+ :'<div class="warn">No hay voces en neerlandés instaladas. Ajustes → Ajustes adicionales → Accesibilidad → Texto a voz → motor Google → ⚙️ → Instalar datos de voz → Nederlands.</div>'}
+ <div class="tip">Si todas suenan robóticas: en Ajustes → Texto a voz, comprueba que el motor sea <b>Servicios de voz de Google</b> y actualízalo desde Play Store.</div>
+ <div class="row"><button class="btn sec" id="vb">‹ Volver a la ruta</button></div>`;
+ app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{slow=b.dataset.sp==='1';store.set('slow',slow);VIEWS.voz();say(TEST_PHRASE)});
+ app.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const old=voice;voice=v[+b.dataset.try];say(TEST_PHRASE);voice=old});
+ app.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{voice=v[+b.dataset.use];store.set('voiceURI',voice.voiceURI);VIEWS.voz();say(TEST_PHRASE)});
+ $('#vb').onclick=()=>go('route');
+};
+
+// ================= Navegación =================
+const VIEWS={}, TAB={stage:'route',step:'route',cat:'explore',sit:'explore',lesson:'lessons'};
+VIEWS.voz=viewVoz;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function go(v,arg){
+ const tab=TAB[v]||v;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+ window.scrollTo(0,0); if(window.speechSynthesis)speechSynthesis.cancel();
+ VIEWS[v](arg);
+}
+app.addEventListener('click',e=>{
+ const s=e.target.closest('[data-say]'); if(s){say(s.dataset.say);return}
+ const f=e.target.closest('[data-fav]'); if(f){const k=f.dataset.fav;favs.has(k)?favs.delete(k):favs.add(k);store.set('favs',[...favs]);f.textContent=favs.has(k)?'★':'☆'}
+});
+function wordRow(w){
+ return `<div class="li"><button class="ic" data-say="${esc(w.nl)}">${SPK}</button>
+ <div class="t"><div class="nl">${esc(w.nl)}</div><div class="es">${esc(w.es)}</div><div class="pr">${esc(w.pr)}</div></div>
+ <button class="star" data-fav="${esc(w.nl)}">${favs.has(w.nl)?'★':'☆'}</button></div>`;
+}
+const wordList=ws=>`<div class="list">${ws.map(wordRow).join('')}</div>`;
+
+// ================= Vista: Ruta =================
+VIEWS.route=()=>{
+ const pct=Math.round(R.done.length/NST*100), s=R.cur, ns=nextStep(s);
+ const allDone=R.done.length===NST;
+ const learned=Math.min(R.done.length*WPS,500);
+ app.innerHTML=voiceWarn()+`<div class="hero"><div style="font-size:38px">🇳🇱</div><div style="flex:1"><div class="big">${learned} <small style="font-size:15px;font-weight:400">/ 500 palabras</small></div><small>${R.done.length} de ${NST} etapas completadas</small>
+ <div class="bar" style="background:rgba(255,255,255,.25);margin:8px 0 0"><i style="width:${pct}%;background:#ffc93c"></i></div></div></div>
+ ${allDone?'<div class="box">Has terminado la ruta. Repasa tus fallos en Practicar.</div>':
+ `<button class="btn ac" id="cont" style="width:100%;text-align:left;padding:16px">Continuar<br><span style="font-weight:400;font-size:14px;opacity:.9">Etapa ${s+1} · ${ns?esc(ns.t):'Terminada'}</span></button>`}
+ <h3>Etapas</h3><div class="list">${STAGES.map(st=>{
+  const done=R.done.includes(st.i), cur=st.i===R.cur, lock=!done&&st.i>R.cur;
+  return `<button class="li ${lock?'lock':''}" data-st="${st.i}"><span class="emo ${done?'done':cur?'cur':lock?'lk':''}">${st.sit?st.sit.icon:ST_ICON[st.i]}${done?'<span class="ck">✓</span>':''}</span>
+  <span class="t"><span class="nl" style="font-size:15px">${st.i+1}. ${esc(st.title)}</span><br><span class="es">${st.sub}</span></span>
+  <span class="r">${done?'Hecha':cur?'Actual':''}</span></button>`}).join('')}</div>
+ <p class="foot"><b>MHB Solutions</b> · 2026</p>`;
+ const c=$('#cont'); if(c)c.onclick=()=>{const n=nextStep(R.cur);n?go('step',[R.cur,n.k]):go('stage',R.cur)};
+ app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.st; if(i>R.cur&&!R.done.includes(i)){alertBox(`Completa o salta la etapa ${R.cur+1} para desbloquear esta.`);return}
+  go('stage',i)});
+};
+function alertBox(msg){const d=document.createElement('div');d.className='tip';d.textContent=msg;app.prepend(d);window.scrollTo(0,0);setTimeout(()=>d.remove(),3000)}
+
+VIEWS.stage=s=>{
+ const st=STAGES[s], steps=stepsOf(s), ns=nextStep(s), done=R.done.includes(s);
+ app.innerHTML=`<button class="back">‹ Ruta</button><h2>${st.sit?st.sit.icon:ST_ICON[s]} Etapa ${s+1}</h2><p class="sub">${esc(st.title)} · ${st.sub}</p>
+ <div class="list">${steps.map((x,k)=>{const d=stepDone(s,x.k), cur=ns&&ns.k===x.k;
+  return `<button class="li" data-k="${x.k}"><span class="num ${d?'done':cur?'cur':''}">${d?'✓':k+1}</span><span class="t">${esc(x.t)}</span><span class="r">${d?'Hecho':cur?'Siguiente':''}</span></button>`}).join('')}</div>
+ <div class="row"><button class="btn ac" id="go">${ns?(stepDone(s,steps[0].k)?'Continuar':'Empezar'):'Etapa terminada'}</button></div>
+ ${!done?'<div class="row"><button class="btn link" id="skip">Saltar esta etapa</button></div>':''}`;
+ app.querySelector('.back').onclick=()=>go('route');
+ $('#go').onclick=()=>{if(ns)go('step',[s,ns.k]);else go('route')};
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k, idx=steps.findIndex(x=>x.k===k), nidx=ns?steps.indexOf(ns):steps.length;
+  if(idx<=nidx)go('step',[s,k]); else alertBox('Haz los pasos en orden.');
+ });
+ const sk=$('#skip'); if(sk)sk.onclick=()=>{if(confirmInline(sk,'¿Seguro? Pulsa otra vez para saltar.')){completeStage(s);go('route')}};
+};
+function confirmInline(b,msg){if(b.dataset.c)return true;b.dataset.c=1;b.textContent=msg;return false}
+
+// ================= Pasos de etapa =================
+VIEWS.step=([s,k])=>{
+ const st=STAGES[s], steps=stepsOf(s), idx=steps.findIndex(x=>x.k===k), info=steps[idx];
+ app.innerHTML=`<button class="back">‹ Etapa ${s+1}</button><div class="meta"><span>Etapa ${s+1} · Paso ${idx+1} de ${steps.length}</span></div><h2>${esc(info.t)}</h2><div id="sb" style="margin-top:12px"></div>`;
+ app.querySelector('.back').onclick=()=>go('stage',s);
+ const box=$('#sb');
+ const finish=()=>{markStep(s,k);const n=nextStep(s);if(n)go('step',[s,n.k]);else go('stage',s)};
+ const doneBtn=(label='Hecho, siguiente paso')=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<button class="btn ac">${label}</button>`;r.firstChild.onclick=finish;box.appendChild(r)};
+ if(k==='repaso'){
+  const pool=UNIQUE.filter(w=>fails.has(w.nl));
+  if(!pool.length){box.innerHTML='<div class="box">No tienes fallos pendientes. Sigue adelante.</div>';doneBtn();return}
+  runQuiz(box,{items:pool,n:Math.min(8,pool.length),types:['nl2es','es2nl','listen'],onEnd:()=>doneBtn()});
+ }
+ else if(k==='leccion'){renderLesson(st.lesson,box);doneBtn()}
+ else if(k==='situacion'){renderSituation(st.sit,box);doneBtn()}
+ else if(k==='vocab'){
+  box.innerHTML=voiceWarn()+`<p class="sub">Lee cada palabra y pulsa el altavoz para oírla. Marca con ☆ las que te cuesten.</p><h3>Palabras más frecuentes</h3>${wordList(st.words)}${st.sitw.length?'<h3>'+esc(st.sit.title)+'</h3>'+wordList(st.sitw):''}${st.phrases.length?'<h3>Frases útiles</h3>'+wordList(st.phrases):''}`;
+  doneBtn();
+ }
+ else if(k==='tarjetas'){cardSession(box,st.items,{onEnd:()=>doneBtn()})}
+ else if(k==='escuchar'){box.innerHTML=voiceWarn();runQuiz(box,{items:st.items,n:10,types:['listen'],append:true,onEnd:()=>doneBtn()})}
+ else if(k==='escribir'){
+  const pref=store.get('inputPref','tiles');
+  box.innerHTML=`<div class="seg"><button data-in="tiles" class="${pref==='tiles'?'on':''}">Fichas</button><button data-in="keys" class="${pref==='keys'?'on':''}">Teclado</button></div><div id="qb"></div>`;
+  box.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{store.set('inputPref',b.dataset.in);VIEWS.step([s,k])});
+  runQuiz($('#qb'),{items:shuffle(st.items).sort((a,b)=>isPhrase(a)-isPhrase(b)),n:8,types:['write-'+pref],onEnd:()=>doneBtn()});
+ }
+ else if(k==='examen'){
+  runQuiz(box,{items:st.items,n:EXAM_N,types:['nl2es','es2nl','listen','write-tiles'],onEnd:(ok,n)=>{
+   const passed=ok/n>=PASS;
+   box.innerHTML=`<div class="res"><div style="font-size:46px">${passed?'🎉':'💪'}</div><div class="big">${ok} / ${n}</div><p>${passed?'<b>Gefeliciteerd!</b> ¡Enhorabuena! Etapa completada.':`Casi. Necesitas ${Math.ceil(n*PASS)} para aprobar.`}</p></div>`;
+   if(passed)confetti();
+   const r=document.createElement('div');r.className='row';
+   if(passed){r.innerHTML='<button class="btn ac">Siguiente etapa</button>';r.firstChild.onclick=()=>{markStep(s,k);completeStage(s);go('route')}}
+   else{r.innerHTML='<button class="btn sec" id="rep">Repetir examen</button><button class="btn sec" id="voc">Repasar vocabulario</button>';
+    r.querySelector('#rep').onclick=()=>VIEWS.step([s,k]);r.querySelector('#voc').onclick=()=>go('step',[s,'vocab']);
+    const r2=document.createElement('div');r2.className='row';r2.innerHTML='<button class="btn link">Saltar y seguir de todas formas</button>';
+    r2.firstChild.onclick=()=>{markStep(s,k);completeStage(s);go('route')};box.appendChild(r);box.appendChild(r2);return}
+   box.appendChild(r);
+  }});
+ }
+};
+
+// ================= Motor de preguntas =================
+// tipos: nl2es, es2nl, listen, write-tiles, write-keys, dict-tiles, dict-keys
+function runQuiz(box,{items,n,types,onEnd,append}){
+ let order=[],i=0,ok=0;
+ while(order.length<n)order.push(...shuffle(items)); order=order.slice(0,n);
+ const host=document.createElement('div'); if(!append)box.innerHTML=''; box.appendChild(host);
+ const next=()=>{
+  if(i>=n){host.remove();onEnd&&onEnd(ok,n);return}
+  const w=order[i], type=types[Math.random()*types.length|0];
+  host.innerHTML=`<div class="meta"><span>${i+1} / ${n}</span><span>Aciertos: ${ok}</span></div><div class="bar"><i style="width:${i/n*100}%"></i></div><div class="q"></div>`;
+  ask(host.querySelector('.q'),w,type,items,good=>{if(good)ok++;i++;next()});
+ };
+ next();
+}
+function ask(box,w,type,pool,cb){
+ const res=good=>{markFail(w,!good);cb(good)};
+ if(type.startsWith('write')||type.startsWith('dict'))return askWrite(box,w,type,res);
+ askChoice(box,w,type,pool,res);
+}
+function distractors(w,pool,field){
+ const ph=isPhrase(w);
+ let src=pool.filter(x=>isPhrase(x)===ph); if(src.length<4)src=UNIQUE.filter(x=>isPhrase(x)===ph);
+ const seg=t=>norm(t.split(/[\/,(]/)[0]);
+ return shuffle(src.filter(x=>x.nl!==w.nl&&norm(x[field])!==norm(w[field])&&seg(x.es)!==seg(w.es))).filter((x,i,a)=>a.findIndex(y=>norm(y[field])===norm(x[field]))===i).slice(0,3);
+}
+function askChoice(box,w,type,pool,cb){
+ const listen=type==='listen', toNl=type==='es2nl', field=toNl?'nl':'es';
+ const opts=shuffle([w,...distractors(w,pool,field)]);
+ const prompt=listen?`<div class="es">Escucha y elige el significado</div><button class="ic big" id="qs">${SPK}</button>`
+  :`<div class="es">${toNl?'¿Cómo se dice en neerlandés?':'¿Qué significa?'}</div><div class="big">${esc(toNl?w.es:w.nl)}</div>${toNl?'':`<button class="ic" id="qs">${SPK}</button>`}`;
+ box.innerHTML=`<div class="card" style="min-height:150px">${prompt}<div id="rv"></div></div>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o[field])}</button>`).join('')}`;
+ const qs=box.querySelector('#qs'); if(qs){qs.onclick=()=>say(w.nl);say(w.nl)}
+ let done=false;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if(done)return; done=true; const good=opts[+b.dataset.i]===w;
+  box.querySelectorAll('.opt').forEach((x,i)=>{if(opts[i]===w)x.classList.add('ok')}); if(!good)b.classList.add('ko');
+  box.querySelector('#rv').innerHTML=(listen||!toNl?`${listen?`<div class="nl">${esc(w.nl)}</div>`:''}<div class="pr">${esc(w.pr)}</div>`:'')+(good?cheer():'');
+  if(toNl)say(w.nl);
+  setTimeout(()=>{if(box.isConnected)cb(good)},good?1200:2600);
+ });
+}
+function askWrite(box,w,type,cb){
+ const dict=type.startsWith('dict'), tiles=type.endsWith('tiles');
+ const target=strip(w.nl).replace(/[?!.,¿¡]/g,'').trim();
+ const prompt=dict?`<div class="es">Escucha y escribe lo que oyes</div><button class="ic big" id="qs">${SPK}</button><button class="btn link" id="mean" style="flex:none">Ver significado</button>`
+  :`<div class="es">Escríbelo en neerlandés</div><div class="big">${esc(w.es)}</div>`;
+ box.innerHTML=`<div class="card" style="min-height:140px">${prompt}</div><div class="wa"></div>`;
+ const qs=box.querySelector('#qs'); if(qs){qs.onclick=()=>say(w.nl);say(w.nl)}
+ const mean=box.querySelector('#mean'); if(mean)mean.onclick=()=>{mean.outerHTML=`<div class="es">${esc(w.es)}</div>`};
+ const area=box.querySelector('.wa');
+ const result=(good,html)=>{
+  const r=document.createElement('div');
+  r.innerHTML=`<div class="tip" style="text-align:center">${good?cheer():'Respuesta correcta:'}<div class="sol">${html}</div><div class="es">${esc(w.es)}</div><div class="pr">${esc(w.pr)}</div></div>
+  ${good?'':`<div class="row"><button class="btn sec rs">Oír</button><button class="btn nx">Siguiente</button></div>`}`;
+  area.appendChild(r); say(w.nl); r.scrollIntoView({behavior:'smooth',block:'center'});
+  if(good)setTimeout(()=>{if(box.isConnected)cb(true)},1500);
+  else{r.querySelector('.rs').onclick=()=>say(w.nl);r.querySelector('.nx').onclick=()=>cb(false)}
+ };
+ (tiles?writeTiles:writeKeys)(target,area,result,w);
+}
+function writeTiles(target,area,result,w){
+ const byWord=/\s/.test(target);
+ const units=byWord?target.toLowerCase().split(' '):[...target.toLowerCase()];
+ let order=shuffle(units.map(u=>({u}))); if(units.length>1){let t=0;while(t++<20&&order.every((o,k)=>o.u===units[k]))order=shuffle(order)}
+ let picked=[], locked=false; const goal=units.join(byWord?' ':'');
+ const draw=()=>{
+  area.innerHTML=`<div class="ans">${picked.length?picked.map((p,k)=>`<button class="tile" data-back="${k}">${esc(order[p].u)}</button>`).join(''):'<span class="es">Toca las fichas en orden</span>'}</div>
+  <div class="tiles">${order.map((o,k)=>`<button class="tile ${picked.includes(k)?'used':''}" data-pick="${k}">${esc(o.u)}</button>`).join('')}</div>
+  <div class="row"><button class="btn sec" data-a="hint">Pista</button><button class="btn sec" data-a="clr">Borrar</button></div>`;
+  area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(locked)return;picked.push(+b.dataset.pick);check()});
+  area.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(locked)return;picked.splice(+b.dataset.back,1);draw()});
+  area.querySelector('[data-a=clr]').onclick=()=>{if(!locked){picked=[];draw()}};
+  area.querySelector('[data-a=hint]').onclick=()=>{if(locked)return;
+   let k=0;while(k<picked.length&&order[picked[k]].u===units[k])k++; picked=picked.slice(0,k);
+   const j=order.findIndex((o,x)=>!picked.includes(x)&&o.u===units[k]); if(j>=0)picked.push(j); check()};
+ };
+ const check=()=>{draw(); if(picked.length<units.length)return; locked=true;
+  const good=picked.map(p=>order[p].u).join(byWord?' ':'')===goal;
+  area.querySelector('.ans').classList.add(good?'good':'bad'); area.querySelector('.row').remove();
+  result(good,esc(strip(w.nl)));
+ };
+ draw();
+}
+function writeKeys(target,area,result,w){
+ area.innerHTML=`<input class="f" autocomplete="off" autocapitalize="off" lang="nl" placeholder="Escribe aquí">
+ <div class="row"><button class="btn sec" data-a="hint">Pista</button><button class="btn" data-a="chk">Comprobar</button></div>
+ <p class="es">No cuentan mayúsculas, tildes ni signos.</p>`;
+ const inp=area.querySelector('input'), goal=norm(target); setTimeout(()=>inp.focus(),50);
+ area.querySelector('[data-a=hint]').onclick=()=>{const v=norm(inp.value);let k=0;while(k<v.length&&v[k]===goal[k])k++;inp.value=goal.slice(0,k+1);inp.focus()};
+ const check=()=>{ if(!inp.value.trim())return;
+  const got=norm(inp.value), good=got===goal; inp.disabled=true; area.querySelector('.row').remove();
+  result(good,good?esc(strip(w.nl)):[...goal].map((c,i)=>c===' '?' ':`<span class="${got[i]===c?'g':'r'}">${esc(c)}</span>`).join(''));
+ };
+ area.querySelector('[data-a=chk]').onclick=check; inp.onkeydown=e=>{if(e.key==='Enter')check()};
+}
+
+// ================= Tarjetas =================
+function cardSession(box,items,{onEnd,shuffled,dirSel}={}){
+ let deck=shuffled?shuffle(items):[...items], i=0, shown=false, dir=store.get('cardDir','es');
+ const draw=()=>{
+  const w=deck[i];
+  box.innerHTML=`<div class="seg"><button data-d="es" class="${dir==='es'?'on':''}">Español → NL</button><button data-d="nl" class="${dir==='nl'?'on':''}">NL → Español</button></div>
+  <div class="meta"><span>${i+1} / ${deck.length}</span><span>Toca la tarjeta para girarla</span></div>
+  <div class="card" id="fc"><div class="es">${dir==='es'?'¿Cómo se dice?':'¿Qué significa?'}</div><div class="big">${esc(dir==='es'?w.es:w.nl)}</div>
+  ${shown?`<div style="width:60%;border-top:1px solid var(--ln);margin:10px 0"></div><div class="big" style="font-size:23px">${esc(dir==='es'?w.nl:w.es)}</div><div class="pr">${esc(w.pr)}</div>`:''}</div>
+  <div class="row"><button class="btn sec" id="ps" style="flex:0 0 56px">${SPK}</button><button class="btn sec" id="pv" style="flex:0 0 56px">‹</button><button class="btn" id="nx">${i===deck.length-1&&onEnd?'Terminar':'Siguiente'}</button></div><div id="end"></div>`;
+  box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dir=b.dataset.d;store.set('cardDir',dir);shown=false;draw()});
+  box.querySelector('#fc').onclick=()=>{shown=!shown;if(shown)say(w.nl);draw()};
+  box.querySelector('#ps').onclick=()=>say(w.nl);
+  box.querySelector('#pv').onclick=()=>{if(i>0){i--;shown=false;draw()}};
+  box.querySelector('#nx').onclick=()=>{if(i===deck.length-1&&onEnd){box.innerHTML='';onEnd();return}i=(i+1)%deck.length;shown=false;draw()};
+  if(dir==='nl'&&!shown)say(w.nl);
+ };
+ draw();
+}
+
+// ================= Explorar =================
+const CAT_ALL=[{id:'top',name:'Las 500 más frecuentes',n:500},...CATS.map(c=>({id:c.id,name:c.name,n:c.items.length}))];
+function poolFor(id){
+ if(id==='all')return UNIQUE; if(id==='favs')return UNIQUE.filter(w=>favs.has(w.nl));
+ if(id==='fails')return UNIQUE.filter(w=>fails.has(w.nl)); return ALL.filter(w=>w.cat===id);
+}
+VIEWS.explore=()=>{
+ app.innerHTML=`<input class="f" type="search" id="q" placeholder="Buscar en español o neerlandés"><div id="res"></div>
+ <h3>Categorías</h3><div class="list">${CAT_ALL.map(c=>`<button class="li" data-cat="${c.id}"><span class="t">${esc(c.name)}</span><span class="r">${c.n}</span></button>`).join('')}</div>
+ <h3>Situaciones</h3><div class="list">${SITS.map(x=>`<button class="li" data-sit="${x.id}"><span class="emo">${x.icon}</span><span class="t">${esc(x.title)}</span></button>`).join('')}</div>
+ <h3>Tuyas</h3><div class="list"><button class="li" data-cat="favs"><span class="t">Favoritas</span><span class="r">${favs.size}</span></button><button class="li" data-cat="fails"><span class="t">Fallos por repasar</span><span class="r">${fails.size}</span></button></div>`;
+ app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>go('cat',b.dataset.cat));
+ app.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>go('sit',b.dataset.sit));
+ $('#q').oninput=e=>{const q=norm(e.target.value);
+  $('#res').innerHTML=q.length<2?'':(()=>{const r=UNIQUE.filter(w=>norm(w.es).includes(q)||norm(w.nl).includes(q)).slice(0,40);return r.length?wordList(r):'<p class="es">Sin resultados</p>'})()};
+};
+VIEWS.cat=id=>{
+ const c=CAT_ALL.find(x=>x.id===id), list=poolFor(id);
+ const title=c?c.name:(id==='favs'?'Favoritas':'Fallos por repasar');
+ app.innerHTML=`<button class="back">‹ Explorar</button><h2>${esc(title)}</h2><p class="sub">${list.length} entradas</p>`+
+  (list.length?`<div class="row" style="margin:0 0 12px"><button class="btn sec" id="pc">Tarjetas</button><button class="btn" id="pp">Practicar</button></div>`+wordList(list):'<p class="es">Nada por aquí todavía.</p>');
+ app.querySelector('.back').onclick=()=>go('explore');
+ if(list.length){$('#pc').onclick=()=>{app.innerHTML=`<button class="back">‹ ${esc(title)}</button><div id="cb"></div>`;app.querySelector('.back').onclick=()=>go('cat',id);cardSession($('#cb'),list,{shuffled:true})};
+  $('#pp').onclick=()=>{ps.cat=id;savePs();go('practice')}}
+};
+
+// ================= Situaciones =================
+const P_A=undefined, P_B=undefined;   // sin cambio de tono: suena más natural
+VIEWS.sit=id=>{
+ const x=SITS.find(s=>s.id===id);
+ app.innerHTML=`<button class="back">‹ Explorar</button><h2>${x.icon} ${esc(x.title)}</h2><div id="sx" style="margin-top:12px"></div>`;
+ app.querySelector('.back').onclick=()=>go('explore');
+ renderSituation(x,$('#sx'));
+};
+function renderSituation(x,box){
+ const D=x.dialog;
+ box.innerHTML=`<div class="tip">${x.tip}</div>
+ <div class="row" style="margin:0 0 12px"><button class="btn ac" data-a="play">▶ Escuchar diálogo</button><button class="btn sec" data-a="tr" style="flex:0 0 auto">Ocultar traducción</button></div>
+ <div class="dlg">${D.map((d,i)=>`<div class="bub ${d[0]==='B'?'me':''}" data-b="${i}"><div class="who">${d[0]==='B'?'Tú':'Ellos'}</div><div class="nl">${esc(d[1])}</div><div class="es tr">${esc(d[2])}</div></div>`).join('')}</div>
+ <p class="es" style="text-align:center">Toca una frase para oírla</p>
+ <h3>Frases clave</h3>${wordList(SITW.filter(w=>w.cat==='sit-'+x.id))}
+ <h3>¿Qué dirías tú?</h3><div class="sd"></div>`;
+ const bubs=box.querySelectorAll('.bub'), mark=i=>bubs.forEach((b,k)=>b.classList.toggle('on',k===i));
+ bubs.forEach(b=>b.onclick=()=>{const d=D[+b.dataset.b];say(d[1],d[0]==='A'?P_A:P_B)});
+ box.querySelector('[data-a=play]').onclick=()=>sayLines(D.map(d=>[d[1],d[0]==='A'?P_A:P_B]),mark);
+ const tb=box.querySelector('[data-a=tr]'); tb.onclick=()=>{const h=box.classList.toggle('hidetr');tb.textContent=h?'Ver traducción':'Ocultar traducción'};
+ runSitDrill(D,box.querySelector('.sd'));
+}
+function runSitDrill(D,box){
+ const idx=D.map((d,i)=>i).filter(i=>i>0&&D[i][0]==='B'&&D[i-1][0]==='A');
+ const mine=D.filter(d=>d[0]==='B').map(d=>d[1]);
+ let order=shuffle(idx),k=0,ok=0;
+ const draw=()=>{
+  if(k>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b>${ok===order.length?cheer():''}</div><button class="btn sec" style="width:100%">Repetir</button>`;box.querySelector('button').onclick=()=>{order=shuffle(idx);k=0;ok=0;draw()};return}
+  const i=order[k], a=D[i][1], opts=shuffle([a,...shuffle(mine.filter(m=>m!==a)).slice(0,2)]);
+  box.innerHTML=`<div class="meta"><span>${k+1} / ${order.length}</span></div><div class="card" style="min-height:110px"><div class="es">Te dicen:</div><div class="big" style="font-size:20px">${esc(D[i-1][1])}</div><button class="ic" data-a="s">${SPK}</button></div><p class="es">Elige tu respuesta:</p>`+
+   opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  box.querySelector('[data-a=s]').onclick=()=>say(D[i-1][1],P_A); say(D[i-1][1],P_A);
+  let done=false;
+  box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(done)return; done=true; const good=b.dataset.o===a; if(good)ok++;
+   box.querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===a)x.classList.add('ok')}); if(!good)b.classList.add('ko');
+   const tr=document.createElement('p');tr.className='es';tr.innerHTML=`«${esc(D[i][2])}»`+(good?cheer():'');box.appendChild(tr);
+   say(a,P_B); setTimeout(()=>{if(box.isConnected){k++;draw()}},good?1700:3000)});
+ };
+ draw();
+}
+
+// ================= Lecciones =================
+VIEWS.lessons=()=>{
+ app.innerHTML=`<h2>Lecciones</h2><p class="sub">Gramática mínima. Cada una con práctica. También aparecen dentro de la ruta.</p>
+ <div class="list">${LESSONS.map((l,i)=>`<button class="li" data-l="${l.id}"><span class="num">${i+1}</span><span class="t">${esc(l.title)}</span></button>`).join('')}</div>`;
+ app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go('lesson',b.dataset.l));
+};
+VIEWS.lesson=id=>{
+ const l=LESSONS.find(x=>x.id===id), idx=LESSONS.indexOf(l);
+ app.innerHTML=`<button class="back">‹ Lecciones</button><h2>${esc(l.title)}</h2><div id="lb" style="margin-top:12px"></div>
+ <div class="row">${idx>0?'<button class="btn sec" id="lp">Anterior</button>':''}${idx<LESSONS.length-1?'<button class="btn sec" id="ln">Siguiente</button>':''}</div>`;
+ app.querySelector('.back').onclick=()=>go('lessons');
+ const lp=$('#lp'),ln=$('#ln'); if(lp)lp.onclick=()=>go('lesson',LESSONS[idx-1].id); if(ln)ln.onclick=()=>go('lesson',LESSONS[idx+1].id);
+ renderLesson(l,$('#lb'));
+};
+function renderLesson(l,box){
+ const table=rows=>`<div class="box" style="padding:4px 12px"><table class="t">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="es">${esc(r[1])}</td><td><button class="ic" data-say="${esc(r[0].split(' / ')[0])}">${SPK}</button></td></tr>`).join('')}</table></div>`;
+ box.innerHTML=`<div class="box">${l.intro}</div>${l.rows?table(l.rows):''}${l.ex?'<h3>Ejemplos</h3>'+table(l.ex):''}${l.tip?`<div class="tip">${l.tip}</div>`:''}${l.drill?'<h3>Practica</h3><div class="dr"></div>':''}`;
+ if(l.drill)runDrill(l.drill,box.querySelector('.dr'));
+}
+function runDrill(items,box){
+ let order=shuffle(items),i=0,ok=0;
+ const draw=()=>{
+  if(i>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b></div><button class="btn sec" style="width:100%">Repetir práctica</button>`;box.querySelector('button').onclick=()=>{order=shuffle(items);i=0;ok=0;draw()};return}
+  const [q,a,wrong,tr]=order[i], opts=shuffle([a,...wrong]);
+  box.innerHTML=`<div class="meta"><span>${i+1} / ${order.length}</span></div><div class="card" style="min-height:100px"><div class="big" style="font-size:21px">${esc(q)}</div><div class="es">${esc(tr)}</div></div>`+opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  let done=false;
+  box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(done)return; done=true; const good=b.dataset.o===a; if(good)ok++;
+   box.querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===a)x.classList.add('ok')}); if(!good)b.classList.add('ko');
+   say(q.replace(/\(.*?\)/,'').replace('___',a)); setTimeout(()=>{if(box.isConnected){i++;draw()}},good?1300:2400)});
+ };
+ draw();
+}
+
+// ================= Practicar libre =================
+const MODES=[['test','Test'],['listen','Escuchar'],['write','Escribir'],['dict','Dictado']];
+let ps=Object.assign({mode:'test',cat:'all',kind:'both'},store.get('ps',{}));
+const savePs=()=>store.set('ps',ps);
+VIEWS.practice=()=>{
+ const pref=store.get('inputPref','tiles'), writing=ps.mode==='write'||ps.mode==='dict';
+ const opt=(v,t)=>`<option value="${v}" ${v===ps.cat?'selected':''}>${t}</option>`;
+ app.innerHTML=`<h2>Practicar</h2><p class="sub">Práctica libre, sin límite. Los fallos se guardan para repasar.</p>
+ ${ps.mode==='listen'||ps.mode==='dict'?voiceWarn():''}
+ <div class="seg">${MODES.map(([k,t])=>`<button data-m="${k}" class="${ps.mode===k?'on':''}">${t}</button>`).join('')}</div>
+ <select id="pc">${opt('all','Todo')}${opt('fails',`Mis fallos (${fails.size})`)}${opt('favs',`Favoritas (${favs.size})`)}${CAT_ALL.map(c=>opt(c.id,c.name)).join('')}</select>
+ <div class="seg">${[['words','Palabras'],['phrases','Frases'],['both','Ambas']].map(([k,t])=>`<button data-kind="${k}" class="${ps.kind===k?'on':''}">${t}</button>`).join('')}</div>
+ ${writing?`<div class="seg"><button data-in="tiles" class="${pref==='tiles'?'on':''}">Fichas</button><button data-in="keys" class="${pref==='keys'?'on':''}">Teclado</button></div>`:''}
+ <div id="pw" style="margin-top:6px"></div>`;
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ps.mode=b.dataset.m;savePs();VIEWS.practice()});
+ app.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ps.kind=b.dataset.kind;savePs();VIEWS.practice()});
+ app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{store.set('inputPref',b.dataset.in);VIEWS.practice()});
+ $('#pc').onchange=e=>{ps.cat=e.target.value;savePs();VIEWS.practice()};
+ let pool=poolFor(ps.cat); if(ps.kind==='words')pool=pool.filter(w=>!isPhrase(w)); else if(ps.kind==='phrases')pool=pool.filter(isPhrase);
+ const box=$('#pw');
+ if(!pool.length){box.innerHTML='<p class="es">No hay nada con este filtro.</p>';return}
+ const types={test:['nl2es','es2nl'],listen:['listen'],write:['write-'+pref],dict:['dict-'+pref]}[ps.mode];
+ let ok=0,n=0,last=null;
+ const loop=()=>{ if(!box.isConnected)return;
+  let w; do{w=pool[Math.random()*pool.length|0]}while(pool.length>1&&w===last); last=w;
+  box.innerHTML=`<div class="meta"><span>Aciertos: ${ok} / ${n}</span></div><div class="q"></div>`;
+  ask(box.querySelector('.q'),w,types[Math.random()*types.length|0],pool,good=>{n++;if(good)ok++;loop()});
+ };
+ loop();
+};
+
+go('route');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
