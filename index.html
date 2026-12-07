@@ -202,6 +202,13 @@ function stepsOf(s){
 }
 const stepDone=(s,k)=>(R.steps[s]||[]).includes(k);
 function markStep(s,k){R.steps[s]=R.steps[s]||[];if(!R.steps[s].includes(k))R.steps[s].push(k);saveR()}
+// aciertos: R.acc[etapa][paso]=[aciertos,preguntas] (último intento; con pista cuenta medio)
+const fmtN=x=>Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
+const accCol=p=>p>=80?'var(--ok)':p>=60?'#d48a00':'var(--ko)';
+const accTag=(ok,n)=>{const p=Math.round(ok/n*100);return `<b style="color:${accCol(p)}">${p} %</b>`};
+function recAcc(s,k,ok,n){if(!n)return;R.acc=R.acc||{};R.acc[s]=R.acc[s]||{};R.acc[s][k]=[ok,n];saveR()}
+function stageAcc(s){const a=(R.acc||{})[s];if(!a)return null;let o=0,n=0;for(const k in a){o+=a[k][0];n+=a[k][1]}return n?[o,n]:null}
+function globalAcc(){let o=0,n=0;for(const s in (R.acc||{})){const x=stageAcc(s);if(x){o+=x[0];n+=x[1]}}return n?[o,n]:null}
 function stagePct(s){const L=stepsOf(s);return Math.round(L.filter(x=>stepDone(s,x.k)).length/L.length*100)}
 function nextStep(s){return stepsOf(s).find(x=>!stepDone(s,x.k))}
 function completeStage(s){if(!R.done.includes(s))R.done.push(s);if(R.cur===s&&s<NST-1)R.cur=s+1;saveR()}
@@ -304,7 +311,7 @@ VIEWS.route=()=>{
  const pct=Math.round(R.done.length/NST*100), s=R.cur, ns=nextStep(s);
  const allDone=R.done.length===NST;
  const learned=Math.min(R.done.length*WPS,500);
- app.innerHTML=voiceWarn()+`<div class="hero"><div style="font-size:38px">🇳🇱</div><div style="flex:1"><div class="big">${learned} <small style="font-size:15px;font-weight:400">/ 500 palabras</small></div><small>${R.done.length} de ${NST} etapas completadas</small>
+ app.innerHTML=voiceWarn()+`<div class="hero"><div style="font-size:38px">🇳🇱</div><div style="flex:1"><div class="big">${learned} <small style="font-size:15px;font-weight:400">/ 500 palabras</small></div><small>${R.done.length} de ${NST} etapas completadas${(()=>{const g=globalAcc();return g?` · aciertos ${Math.round(g[0]/g[1]*100)} %`:''})()}</small>
  <div class="bar" style="background:rgba(255,255,255,.25);margin:8px 0 0"><i style="width:${pct}%;background:#ffc93c"></i></div></div></div>
  ${allDone?'<div class="box">Has terminado la ruta. Repasa tus fallos en Practicar.</div>':
  `<button class="btn ac" id="cont" style="width:100%;text-align:left;padding:16px">Continuar<br><span style="font-weight:400;font-size:14px;opacity:.9">Etapa ${s+1} · ${ns?esc(ns.t):'Terminada'}</span></button>`}
@@ -312,7 +319,9 @@ VIEWS.route=()=>{
   const done=R.done.includes(st.i), cur=st.i===R.cur, lock=!done&&st.i>R.cur;
   return `<button class="li ${lock?'lock':''}" data-st="${st.i}"><span class="emo ${done?'done':cur?'cur':lock?'lk':''}">${st.sit?st.sit.icon:ST_ICON[st.i]}${done?'<span class="ck">✓</span>':''}</span>
   <span class="t"><span class="nl" style="font-size:15px">${st.i+1}. ${esc(st.title)}</span><br><span class="es">${st.sub}</span></span>
-  <span class="r">${done?((R.scores&&R.scores[st.i]!=null)?`<b style="color:var(--ok)">${R.scores[st.i]} %</b>`:'Hecha'):cur?`<b style="color:var(--ac)">${stagePct(st.i)} %</b>`:''}</span></button>`}).join('')}</div>
+  <span class="r" style="text-align:right">${(()=>{const a=stageAcc(st.i);
+   if(done)return a?`${accTag(a[0],a[1])}<br><small>aciertos</small>`:((R.scores&&R.scores[st.i]!=null)?`${accTag(R.scores[st.i],100)}<br><small>examen</small>`:'Hecha');
+   if(cur)return `<b style="color:var(--ac)">${stagePct(st.i)} %</b><br><small>hecho</small>`;return ''})()}</span></button>`}).join('')}</div>
  <p class="foot"><b>MHB Solutions</b> · 2026</p>`;
  const c=$('#cont'); if(c)c.onclick=()=>{const n=nextStep(R.cur);n?go('step',[R.cur,n.k]):go('stage',R.cur)};
  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
@@ -324,16 +333,15 @@ function alertBox(msg){const d=document.createElement('div');d.className='tip';d
 VIEWS.stage=s=>{
  const st=STAGES[s], steps=stepsOf(s), ns=nextStep(s), done=R.done.includes(s);
  app.innerHTML=`<button class="back">‹ Ruta</button><h2>${st.sit?st.sit.icon:ST_ICON[s]} Etapa ${s+1}</h2><p class="sub">${esc(st.title)} · ${st.sub}</p>
- <div class="meta"><span>${done?'Etapa completada':'Progreso de la etapa'}</span><span><b>${done&&R.scores&&R.scores[s]!=null?'Examen: '+R.scores[s]:stagePct(s)} %</b></span></div><div class="bar"><i style="width:${done?100:stagePct(s)}%"></i></div>
+ <div class="meta"><span>${done?'Etapa completada':'Progreso de la etapa'}</span><span>${(()=>{const a=stageAcc(s);return (a?`Aciertos: ${accTag(a[0],a[1])} · `:'')+`<b>${done?100:stagePct(s)} %</b> hecho`})()}</span></div><div class="bar"><i style="width:${done?100:stagePct(s)}%"></i></div>
  <div class="list">${steps.map((x,k)=>{const d=stepDone(s,x.k), cur=ns&&ns.k===x.k;
-  return `<button class="li" data-k="${x.k}"><span class="num ${d?'done':cur?'cur':''}">${d?'✓':k+1}</span><span class="t">${esc(x.t)}</span><span class="r">${d?(x.k==='examen'&&R.scores&&R.scores[s]!=null?`<b style="color:var(--ok)">${R.scores[s]} %</b>`:'Hecho'):cur?'Siguiente':''}</span></button>`}).join('')}</div>
+  return `<button class="li" data-k="${x.k}"><span class="num ${d?'done':cur?'cur':''}">${d?'✓':k+1}</span><span class="t">${esc(x.t)}</span><span class="r" style="text-align:right">${(()=>{const a=((R.acc||{})[s]||{})[x.k];if(a)return `${accTag(a[0],a[1])}<br><small>${fmtN(a[0])}/${a[1]} · ↻</small>`;return d?'Hecho<br><small>↻ repetir</small>':cur?'Siguiente':''})()}</span></button>`}).join('')}</div>
  <div class="row"><button class="btn ac" id="go">${ns?(stepDone(s,steps[0].k)?'Continuar':'Empezar'):'Etapa terminada'}</button></div>
  ${!done?'<div class="row"><button class="btn link" id="skip">Saltar esta etapa</button></div>':''}`;
  app.querySelector('.back').onclick=()=>go('route');
  $('#go').onclick=()=>{if(ns)go('step',[s,ns.k]);else go('route')};
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.k, idx=steps.findIndex(x=>x.k===k), nidx=ns?steps.indexOf(ns):steps.length;
-  if(idx<=nidx)go('step',[s,k]); else alertBox('Haz los pasos en orden.');
+  go('step',[s,b.dataset.k]);   // cualquier paso: hecho (repetir) o pendiente
  });
  const sk=$('#skip'); if(sk)sk.onclick=()=>{if(confirmInline(sk,'¿Seguro? Pulsa otra vez para saltar.')){completeStage(s);go('route')}};
 };
@@ -352,24 +360,24 @@ VIEWS.step=([s,k])=>{
  if(k==='repaso'){
   const pool=UNIQUE.filter(w=>fails.has(w.nl));
   if(!pool.length){box.innerHTML='<div class="box">No tienes fallos pendientes. Sigue adelante.</div>';doneBtn();return}
-  runQuiz(box,{items:pool,n:Math.min(8,pool.length),types:['nl2es','es2nl','listen'],key:`s${s}-${k}`,onEnd:()=>doneBtn()});
+  runQuiz(box,{items:pool,n:Math.min(8,pool.length),types:['nl2es','es2nl','listen'],key:`s${s}-${k}`,onEnd:(o,n)=>{recAcc(s,k,o,n);doneBtn()}});
  }
- else if(k==='leccion'){if(st.lesson.drill){renderLesson(st.lesson,box,()=>doneBtn());skipLink()}else{renderLesson(st.lesson,box);doneBtn()}}
- else if(k==='situacion'){renderSituation(st.sit,box,()=>doneBtn());skipLink()}
+ else if(k==='leccion'){if(st.lesson.drill){renderLesson(st.lesson,box,(o,n)=>{recAcc(s,k,o,n);doneBtn()});skipLink()}else{renderLesson(st.lesson,box);doneBtn()}}
+ else if(k==='situacion'){renderSituation(st.sit,box,(o,n)=>{recAcc(s,k,o,n);doneBtn()});skipLink()}
  else if(k==='vocab'){
   box.innerHTML=voiceWarn()+`<p class="sub">Lee cada palabra y pulsa el altavoz para oírla. Marca con ☆ las que te cuesten.</p><h3>Palabras más frecuentes</h3>${wordList(st.words)}${st.sitw.length?'<h3>'+esc(st.sit.title)+'</h3>'+wordList(st.sitw):''}${st.phrases.length?'<h3>Frases útiles</h3>'+wordList(st.phrases):''}`;
   doneBtn();
  }
  else if(k==='tarjetas'){cardSession(box,st.items,{key:`s${s}-${k}`,onEnd:()=>doneBtn()})}
- else if(k==='escuchar'){box.innerHTML=voiceWarn();runQuiz(box,{items:st.items,n:10,types:['listen'],append:true,key:`s${s}-${k}`,onEnd:()=>doneBtn()})}
+ else if(k==='escuchar'){box.innerHTML=voiceWarn();runQuiz(box,{items:st.items,n:10,types:['listen'],append:true,key:`s${s}-${k}`,onEnd:(o,n)=>{recAcc(s,k,o,n);doneBtn()}})}
  else if(k==='escribir'){
   const pref=store.get('inputPref','tiles');
   box.innerHTML=`<div class="seg"><button data-in="tiles" class="${pref==='tiles'?'on':''}">Fichas</button><button data-in="keys" class="${pref==='keys'?'on':''}">Teclado</button></div><div id="qb"></div>`;
   box.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{store.set('inputPref',b.dataset.in);VIEWS.step([s,k])});
-  runQuiz($('#qb'),{items:shuffle(st.items).sort((a,b)=>isPhrase(a)-isPhrase(b)),n:8,types:['write-'+pref],key:`s${s}-${k}`,onEnd:()=>doneBtn()});
+  runQuiz($('#qb'),{items:shuffle(st.items).sort((a,b)=>isPhrase(a)-isPhrase(b)),n:8,types:['write-'+pref],key:`s${s}-${k}`,onEnd:(o,n)=>{recAcc(s,k,o,n);doneBtn()}});
  }
  else if(k==='examen'){
-  runQuiz(box,{items:st.items,n:EXAM_N,types:['nl2es','es2nl','listen','write-tiles'],key:`s${s}-${k}`,onEnd:(ok,n)=>{
+  runQuiz(box,{items:st.items,n:EXAM_N,types:['nl2es','es2nl','listen','write-tiles'],key:`s${s}-${k}`,onEnd:(ok,n)=>{recAcc(s,k,ok,n);
    const passed=ok/n>=PASS;
    R.scores=R.scores||{}; const pc=Math.round(ok/n*100); if(!R.scores[s]||pc>R.scores[s])R.scores[s]=pc; saveR();
    box.innerHTML=`<div class="res"><div style="font-size:46px">${passed?'🎉':'💪'}</div><div class="big">${ok} / ${n}</div><p>${passed?'<b>Gefeliciteerd!</b> ¡Enhorabuena! Etapa completada.':`Casi. Necesitas ${Math.ceil(n*PASS)} para aprobar.`}</p></div>`;
@@ -400,13 +408,14 @@ function runQuiz(box,{items,n,types,onEnd,append,key}){
   if(i>=n){POS.del(key);host.remove();onEnd&&onEnd(ok,n);return}
   save();
   const w=order[i], type=types[Math.random()*types.length|0];
-  host.innerHTML=`<div class="meta"><span>${i+1} / ${n}</span><span>Aciertos: ${ok}</span></div><div class="bar"><i style="width:${i/n*100}%"></i></div><div class="q"></div>`;
-  ask(host.querySelector('.q'),w,type,items,good=>{if(good)ok++;i++;next()});
+  host.innerHTML=`<div class="meta"><span>${i+1} / ${n}</span><span>Aciertos: ${fmtN(ok)}</span></div><div class="bar"><i style="width:${i/n*100}%"></i></div><div class="q"></div>`;
+  ask(host.querySelector('.q'),w,type,items,sc=>{ok+=sc;i++;next()});
  };
  next();
 }
 function ask(box,w,type,pool,cb){
- const res=good=>{markFail(w,!good);cb(good)};
+ // sc: 1 acierto, 0,5 acierto con pista, 0 fallo
+ const res=sc=>{sc=+sc;markFail(w,sc<1);cb(sc)};
  if(type.startsWith('write')||type.startsWith('dict'))return askWrite(box,w,type,res);
  askChoice(box,w,type,pool,res);
 }
@@ -440,12 +449,12 @@ function askWrite(box,w,type,cb){
  const qs=box.querySelector('#qs'); if(qs){qs.onclick=()=>say(w.nl);say(w.nl)}
  const mean=box.querySelector('#mean'); if(mean)mean.onclick=()=>{mean.outerHTML=`<div class="es">${esc(w.es)}</div>`};
  const area=box.querySelector('.wa');
- const result=(good,html)=>{
+ const result=(good,html,hinted)=>{
   const r=document.createElement('div');
-  r.innerHTML=`<div class="tip" style="text-align:center">${good?cheer():'Respuesta correcta:'}<div class="sol">${html}</div><div class="es">${esc(w.es)}</div><div class="pr">${esc(w.pr)}</div>${exBtn(w)}</div>
+  r.innerHTML=`<div class="tip" style="text-align:center">${good?(hinted?'<div class="cheer" style="color:#d48a00">Bien, con pista <small>(cuenta medio punto)</small></div>':cheer()):'Respuesta correcta:'}<div class="sol">${html}</div><div class="es">${esc(w.es)}</div><div class="pr">${esc(w.pr)}</div>${exBtn(w)}</div>
 `;
   area.appendChild(r); r.scrollIntoView({behavior:'smooth',block:'center'});
-  afterAnswer(r,good,()=>say(w.nl),()=>cb(good));
+  afterAnswer(r,good,()=>say(w.nl),()=>cb(good?(hinted?0.5:1):0));
  };
  (tiles?writeTiles:writeKeys)(target,area,result,w);
 }
@@ -453,7 +462,7 @@ function writeTiles(target,area,result,w){
  const byWord=/\s/.test(target);
  const units=byWord?target.toLowerCase().split(' '):[...target.toLowerCase()];
  let order=shuffle(units.map(u=>({u}))); if(units.length>1){let t=0;while(t++<20&&order.every((o,k)=>o.u===units[k]))order=shuffle(order)}
- let picked=[], locked=false; const goal=units.join(byWord?' ':'');
+ let picked=[], locked=false, hinted=false; const goal=units.join(byWord?' ':'');
  const draw=()=>{
   area.innerHTML=`<div class="ans">${picked.length?picked.map((p,k)=>`<button class="tile" data-back="${k}">${esc(order[p].u)}</button>`).join(''):'<span class="es">Toca las fichas en orden</span>'}</div>
   <div class="tiles">${order.map((o,k)=>`<button class="tile ${picked.includes(k)?'used':''}" data-pick="${k}">${esc(o.u)}</button>`).join('')}</div>
@@ -461,14 +470,14 @@ function writeTiles(target,area,result,w){
   area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(locked)return;picked.push(+b.dataset.pick);check()});
   area.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(locked)return;picked.splice(+b.dataset.back,1);draw()});
   area.querySelector('[data-a=clr]').onclick=()=>{if(!locked){picked=[];draw()}};
-  area.querySelector('[data-a=hint]').onclick=()=>{if(locked)return;
+  area.querySelector('[data-a=hint]').onclick=()=>{if(locked)return; hinted=true;
    let k=0;while(k<picked.length&&order[picked[k]].u===units[k])k++; picked=picked.slice(0,k);
    const j=order.findIndex((o,x)=>!picked.includes(x)&&o.u===units[k]); if(j>=0)picked.push(j); check()};
  };
  const check=()=>{draw(); if(picked.length<units.length)return; locked=true;
   const good=picked.map(p=>order[p].u).join(byWord?' ':'')===goal;
   area.querySelector('.ans').classList.add(good?'good':'bad'); area.querySelector('.row').remove();
-  result(good,esc(strip(w.nl)));
+  result(good,esc(strip(w.nl)),hinted);
  };
  draw();
 }
@@ -476,11 +485,11 @@ function writeKeys(target,area,result,w){
  area.innerHTML=`<input class="f" autocomplete="off" autocapitalize="off" lang="nl" placeholder="Escribe aquí">
  <div class="row"><button class="btn sec" data-a="hint">Pista</button><button class="btn" data-a="chk">Comprobar</button></div>
  <p class="es">No cuentan mayúsculas, tildes ni signos.</p>`;
- const inp=area.querySelector('input'), goal=norm(target); setTimeout(()=>inp.focus(),50);
- area.querySelector('[data-a=hint]').onclick=()=>{const v=norm(inp.value);let k=0;while(k<v.length&&v[k]===goal[k])k++;inp.value=goal.slice(0,k+1);inp.focus()};
+ const inp=area.querySelector('input'), goal=norm(target); let hinted=false; setTimeout(()=>inp.focus(),50);
+ area.querySelector('[data-a=hint]').onclick=()=>{hinted=true;const v=norm(inp.value);let k=0;while(k<v.length&&v[k]===goal[k])k++;inp.value=goal.slice(0,k+1);inp.focus()};
  const check=()=>{ if(!inp.value.trim())return;
   const got=norm(inp.value), good=got===goal; inp.disabled=true; area.querySelector('.row').remove();
-  result(good,good?esc(strip(w.nl)):[...goal].map((c,i)=>c===' '?' ':`<span class="${got[i]===c?'g':'r'}">${esc(c)}</span>`).join(''));
+  result(good,good?esc(strip(w.nl)):[...goal].map((c,i)=>c===' '?' ':`<span class="${got[i]===c?'g':'r'}">${esc(c)}</span>`).join(''),hinted);
  };
  area.querySelector('[data-a=chk]').onclick=check; inp.onkeydown=e=>{if(e.key==='Enter')check()};
 }
@@ -558,7 +567,7 @@ function runSitDrill(D,box,onEnd){
  const mine=D.filter(d=>d[0]==='B').map(d=>d[1]);
  let order=shuffle(idx),k=0,ok=0;
  const draw=()=>{
-  if(k>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b>${ok===order.length?cheer():''}</div><button class="btn sec" style="width:100%">Repetir</button>`;box.querySelector('button').onclick=()=>{order=shuffle(idx);k=0;ok=0;draw()};onEnd&&onEnd();return}
+  if(k>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b>${ok===order.length?cheer():''}</div><button class="btn sec" style="width:100%">Repetir</button>`;box.querySelector('button').onclick=()=>{order=shuffle(idx);k=0;ok=0;draw()};onEnd&&onEnd(ok,order.length);return}
   const i=order[k], a=D[i][1], opts=shuffle([a,...shuffle(mine.filter(m=>m!==a)).slice(0,2)]);
   box.innerHTML=`<div class="meta"><span>${k+1} / ${order.length}</span></div><div class="card" style="min-height:110px"><div class="es">Te dicen:</div><div class="big" style="font-size:20px">${esc(D[i-1][1])}</div><button class="ic" data-a="s">${SPK}</button></div><p class="es">Elige tu respuesta:</p>`+
    opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
@@ -594,7 +603,7 @@ function renderLesson(l,box,onDrillEnd){
 function runDrill(items,box,onEnd){
  let order=shuffle(items),i=0,ok=0;
  const draw=()=>{
-  if(i>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b></div><button class="btn sec" style="width:100%">Repetir práctica</button>`;box.querySelector('button').onclick=()=>{order=shuffle(items);i=0;ok=0;draw()};onEnd&&onEnd();return}
+  if(i>=order.length){box.innerHTML=`<div class="box" style="text-align:center"><b>${ok} / ${order.length}</b></div><button class="btn sec" style="width:100%">Repetir práctica</button>`;box.querySelector('button').onclick=()=>{order=shuffle(items);i=0;ok=0;draw()};onEnd&&onEnd(ok,order.length);return}
   const [q,a,wrong,tr]=order[i], opts=shuffle([a,...wrong]);
   box.innerHTML=`<div class="meta"><span>${i+1} / ${order.length}</span></div><div class="card" style="min-height:100px"><div class="big" style="font-size:21px">${esc(q)}</div><div class="es">${esc(tr)}</div></div>`+opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
   let done=false;
@@ -627,11 +636,11 @@ VIEWS.practice=()=>{
  const box=$('#pw');
  if(!pool.length){box.innerHTML='<p class="es">No hay nada con este filtro.</p>';return}
  const types={test:['nl2es','es2nl'],listen:['listen'],write:['write-'+pref],dict:['dict-'+pref]}[ps.mode];
- let ok=0,n=0,last=null;
+ let ok=0,n=0,last=null; const T=store.get('pracTot',[0,0]);
  const loop=()=>{ if(!box.isConnected)return;
   let w; do{w=pool[Math.random()*pool.length|0]}while(pool.length>1&&w===last); last=w;
-  box.innerHTML=`<div class="meta"><span>Aciertos: ${ok} / ${n}</span></div><div class="q"></div>`;
-  ask(box.querySelector('.q'),w,types[Math.random()*types.length|0],pool,good=>{n++;if(good)ok++;loop()});
+  box.innerHTML=`<div class="meta"><span>Sesión: ${fmtN(ok)} / ${n}${n?' · '+accTag(ok,n):''}</span><span>Total: ${T[1]?accTag(T[0],T[1]):'—'}</span></div><div class="q"></div>`;
+  ask(box.querySelector('.q'),w,types[Math.random()*types.length|0],pool,sc=>{n++;ok+=sc;T[0]+=sc;T[1]++;store.set('pracTot',T);loop()});
  };
  loop();
 };
