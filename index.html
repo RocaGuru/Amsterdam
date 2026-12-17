@@ -159,6 +159,9 @@ header button+button{margin-left:8px}
 <script src="situations.js"></script>
 <script src="examples.js"></script>
 <script src="extra.js"></script>
+<script src="top2.js"></script>
+<script src="situations2.js"></script>
+<script src="lessons2.js"></script>
 <script>
 // ================= Base =================
 const $=s=>document.querySelector(s), app=$('#app');
@@ -172,10 +175,14 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()
 
 const TOPW=TOP.map((t,i)=>({nl:t[0],es:t[1],pr:t[2],cat:'top',rank:i+1}));
 const THEME=CATS.flatMap(c=>c.items.map(i=>({es:i[0],nl:i[1],pr:i[2],cat:c.id})));
-const SITW=SITS.flatMap(s=>s.phrases.map(p=>({es:p[0],nl:p[1],pr:p[2],cat:'sit-'+s.id})));
+// Ruta 2: palabras 501+ (con su ejemplo) y situaciones nuevas
+const TOP2W=TOP2.map((t,i)=>({nl:t[0],es:t[1],pr:t[2],cat:'top2',rank:501+i}));
+TOP2.forEach(t=>{if(!EX[t[0]])EX[t[0]]=[t[3],t[4]]});
+const SITS_ALL=[...SITS,...SITS2];
+const SITW=SITS_ALL.flatMap(s=>s.phrases.map(p=>({es:p[0],nl:p[1],pr:p[2],cat:'sit-'+s.id})));
 // --- contenido importado de «Holandés MHB» (solo lo que no estaba ya) ---
 const bare=s=>norm(String(s).replace(/^(de|het|een) /i,''));
-const KNOWN=new Set([...TOPW,...THEME,...SITW].map(w=>bare(w.nl)));
+const KNOWN=new Set([...TOPW,...TOP2W,...THEME,...SITW].map(w=>bare(w.nl)));
 const XTHN={viaje:'Más vocabulario: viaje y ciudad',comida:'Más vocabulario: comida',bebida:'Más vocabulario: bebida',casa:'Más vocabulario: casa',basico:'Más vocabulario: básico'};
 const XW=XVOC.filter(r=>!KNOWN.has(bare(r[0]))).map(r=>({nl:(r[3]?r[3]+' ':'')+r[0],es:r[1],en:r[2],pr:'',cat:'x-'+r[4]}));
 const XV=XVERB.filter(r=>!KNOWN.has(bare(r[0]))).map(r=>({nl:r[0],es:r[1],en:r[2],pr:'',cat:'x-verbos'}));
@@ -183,7 +190,7 @@ const XS=XSEN.filter(r=>!KNOWN.has(bare(r[0]))).map(r=>({nl:r[0],es:r[1],pr:'',c
 // para «de o het»: todos los sustantivos con artículo conocido
 const DH=(()=>{const m=new Map();XVOC.forEach(r=>{if(r[3]&&!/\s/.test(r[0]))m.set(r[0],{w:r[0],art:r[3],es:r[1]})});
  [...TOPW,...THEME].forEach(x=>{const k=/^(de|het) (\S+)$/.exec(x.nl);if(k&&!m.has(k[2]))m.set(k[2],{w:k[2],art:k[1],es:x.es.replace(/^(el|la|los|las) /,'')})});return [...m.values()]})();
-const ALL=[...TOPW,...THEME,...SITW,...XW,...XV,...XS];
+const ALL=[...TOPW,...TOP2W,...THEME,...SITW,...XW,...XV,...XS];
 const UNIQUE=(()=>{const s=new Set();return ALL.filter(w=>!s.has(w.nl)&&s.add(w.nl))})();
 let favs=new Set(store.get('favs',[])), fails=new Set(store.get('fails',[])), slow=store.get('slow',true), rate=store.get('rate',null)??(slow?0.8:1);
 function markFail(w,bad){bad?fails.add(w.nl):fails.delete(w.nl);store.set('fails',[...fails])}
@@ -192,7 +199,7 @@ let SRS=store.get('srs',{});
 const SRS_NEW=store.get('srs',null)===null;   // primera vez: se rellena con lo ya estudiado (más abajo)
 const GAPS=[0,1,3,7,14,30,60], DAYMS=864e5;
 function srsMark(w,sc){const r=SRS[w.nl]||{b:0,d:0};if(sc>=1)r.b=Math.min(r.b+1,GAPS.length-1);else if(sc<=0)r.b=0;r.d=Date.now()+GAPS[r.b]*DAYMS;SRS[w.nl]=r;store.set('srs',SRS)}
-const BYNL=new Map(); [...TOPW,...THEME,...SITW,...XW,...XV,...XS].forEach(w=>{if(!BYNL.has(w.nl))BYNL.set(w.nl,w)});
+const BYNL=new Map(); [...TOPW,...TOP2W,...THEME,...SITW,...XW,...XV,...XS].forEach(w=>{if(!BYNL.has(w.nl))BYNL.set(w.nl,w)});
 function dueItems(){const now=Date.now();return Object.entries(SRS).filter(([k,r])=>r.d<=now&&BYNL.has(k)).sort((a,b)=>a[1].d-b[1].d).map(([k])=>BYNL.get(k))}
 const mastered=()=>Object.values(SRS).filter(r=>r.b>=3).length;
 // objetivo diario y racha con comodines (1 comodín cada 7 días seguidos, máximo 2)
@@ -212,15 +219,22 @@ function streakNow(){if(!STK.last)return 0;const g=daysBetween(STK.last,today())
 ['u','v2','jij','graag','final','dim','sep'].forEach(k=>{if(XRULES[k]&&!LESSONS.some(l=>l.id==='x-'+k))LESSONS.push({id:'x-'+k,icon:'📘',title:XRULES[k][0],intro:XRULES[k][1]})});
 const PH_ORDER=['saludos','expresiones','comida','ciudad','hotel','personas','verbos','tiempo','adjetivos','emergencias','numeros','colores','frecuentes'];
 const PHRASES=PH_ORDER.flatMap(c=>THEME.filter(w=>w.cat===c&&isPhrase(w)));
-const NST=20, WPS=25;
-const STAGES=Array.from({length:NST},(_,i)=>{
- const a=Math.round(i*PHRASES.length/NST), b=Math.round((i+1)*PHRASES.length/NST);
+const NST1=20, WPS=25;
+const STAGES=Array.from({length:NST1},(_,i)=>{
+ const a=Math.round(i*PHRASES.length/NST1), b=Math.round((i+1)*PHRASES.length/NST1);
  const words=TOPW.slice(i*WPS,(i+1)*WPS), phrases=PHRASES.slice(a,b), sit=SITS[i]||null;
  const sitw=sit?SITW.filter(w=>w.cat==='sit-'+sit.id):[];
  return {i,lesson:LESSONS[i]||null,sit,words,phrases,sitw,items:[...words,...phrases,...sitw],
   title:LESSONS[i]?LESSONS[i].title:(sit?sit.title:'Vocabulario y frases'),
   sub:(sit&&LESSONS[i]?`${sit.icon} ${sit.title} · `:'')+`Palabras ${i*WPS+1}–${(i+1)*WPS}`};
 });
+// Ruta 2 · Vida en Holanda: 25 palabras nuevas + situación + lección por etapa
+for(let j=0;j*WPS<TOP2W.length;j++){const i=NST1+j, words=TOP2W.slice(j*WPS,(j+1)*WPS), sit=SITS2[j]||null, lesson=LESSONS2[j]||null;
+ const sitw=sit?SITW.filter(w=>w.cat==='sit-'+sit.id):[];
+ STAGES.push({i,route:2,lesson,sit,words,phrases:[],sitw,items:[...words,...sitw],
+  title:lesson?lesson.title:(sit?sit.title:'Vocabulario'),
+  sub:(sit&&lesson?`${sit.icon} ${sit.title} · `:'')+`Palabras ${501+j*WPS}–${500+j*WPS+words.length}`})}
+const NST=STAGES.length;
 const PASS=0.8, EXAM_N=15;
 const ST_ICON=['🗣️','👋','🟠','🟢','🔁','⚡','🚫','❓','📦','✨','🔑','⏰','🍟','🚲','🧀','🌷','🛍️','🚤','🎨','🏁'];
 const CHEERS=[['Goed zo!','¡Muy bien!'],['Top!','¡Genial!'],['Prima!','¡Estupendo!'],['Lekker bezig!','¡Vas fenomenal!'],['Super!','¡Súper!'],['Heel goed!','¡Muy bien!'],['Knap!','¡Bien hecho!']];
@@ -360,17 +374,17 @@ const wordList=ws=>`<div class="list">${ws.map(wordRow).join('')}</div>`;
 VIEWS.route=()=>{
  const pct=Math.round(R.done.length/NST*100), s=R.cur, ns=nextStep(s);
  const allDone=R.done.length===NST;
- const learned=Math.min(R.done.length*WPS,500);
- app.innerHTML=voiceWarn()+`<div class="hero"><div style="font-size:38px">🇳🇱</div><div style="flex:1"><div class="big">${learned} <small style="font-size:15px;font-weight:400">/ 500 palabras</small></div><small>${R.done.length} de ${NST} etapas completadas${(()=>{const g=globalAcc();return g?` · aciertos ${Math.round(g[0]/g[1]*100)} %`:''})()}</small>
+ const learned=R.done.reduce((a,i)=>a+(STAGES[i]?STAGES[i].words.length:0),0);
+ app.innerHTML=voiceWarn()+`<div class="hero"><div style="font-size:38px">🇳🇱</div><div style="flex:1"><div class="big">${learned} <small style="font-size:15px;font-weight:400">/ ${STAGES.reduce((a,st)=>a+st.words.length,0)} palabras</small></div><small>${R.done.length} de ${NST} etapas completadas${(()=>{const g=globalAcc();return g?` · aciertos ${Math.round(g[0]/g[1]*100)} %`:''})()}</small>
  <div class="bar" style="background:rgba(255,255,255,.25);margin:8px 0 0"><i style="width:${pct}%;background:#ffc93c"></i></div></div></div>
  ${(()=>{const due=dueItems().length, dc=dayCount(), sn=streakNow();
   return `<div class="daily"><div class="dstat"><b>🔥 ${sn}</b><small>día${sn===1?'':'s'} de racha</small></div><div class="dstat"><b>${Math.min(dc,GOAL)}/${GOAL}</b><small>hoy${dc>=GOAL?' ✓':''}</small></div><div class="dstat"><b>❄️ ${STK.fz}</b><small>comodines</small></div></div>
   <button class="btn" id="rev" style="width:100%;text-align:left;padding:14px 16px;margin-bottom:10px">📅 Repaso de hoy<br><span style="font-weight:400;font-size:14px;opacity:.92">${due?`${Math.min(due,15)} palabras pendientes · unos 5 min`:'Al día ✓ · las palabras volverán cuando toque'}</span></button>`})()}
  ${allDone?'<div class="box">Has terminado la ruta. Repasa tus fallos en Practicar.</div>':
  `<button class="btn ac" id="cont" style="width:100%;text-align:left;padding:16px">Continuar<br><span style="font-weight:400;font-size:14px;opacity:.9">Etapa ${s+1} · ${ns?esc(ns.t):'Terminada'}</span></button>`}
- <h3>Etapas</h3><div class="list">${STAGES.map(st=>{
+ <h3>Ruta 1 · Supervivencia</h3><div class="list">${STAGES.map(st=>{const head=st.i===NST1?`</div><h3>Ruta 2 · Vida en Holanda</h3><div class="list">`:'';
   const done=R.done.includes(st.i), cur=st.i===R.cur, lock=!done&&st.i>R.cur;
-  return `<button class="li ${lock?'lock':''}" data-st="${st.i}"><span class="emo ${done?'done':cur?'cur':lock?'lk':''}">${st.sit?st.sit.icon:ST_ICON[st.i]}${done?'<span class="ck">✓</span>':''}</span>
+  return head+`<button class="li ${lock?'lock':''}" data-st="${st.i}"><span class="emo ${done?'done':cur?'cur':lock?'lk':''}">${st.sit?st.sit.icon:(ST_ICON[st.i]||'📘')}${done?'<span class="ck">✓</span>':''}</span>
   <span class="t"><span class="nl" style="font-size:15px">${st.i+1}. ${esc(st.title)}</span><br><span class="es">${st.sub}</span></span>
   <span class="r" style="text-align:right">${(()=>{const a=stageAcc(st.i);
    if(done)return a?`${accTag(a[0],a[1])}<br><small>aciertos</small>`:((R.scores&&R.scores[st.i]!=null)?`${accTag(R.scores[st.i],100)}<br><small>examen</small>`:'Hecha');
@@ -386,7 +400,7 @@ function alertBox(msg){const d=document.createElement('div');d.className='tip';d
 
 VIEWS.stage=s=>{
  const st=STAGES[s], steps=stepsOf(s), ns=nextStep(s), done=R.done.includes(s);
- app.innerHTML=`<button class="back">‹ Ruta</button><h2>${st.sit?st.sit.icon:ST_ICON[s]} Etapa ${s+1}</h2><p class="sub">${esc(st.title)} · ${st.sub}</p>
+ app.innerHTML=`<button class="back">‹ Ruta</button><h2>${st.sit?st.sit.icon:(ST_ICON[s]||'📘')} Etapa ${s+1}</h2><p class="sub">${esc(st.title)} · ${st.sub}</p>
  <div class="meta"><span>${done?'Etapa completada':'Progreso de la etapa'}</span><span>${(()=>{const a=stageAcc(s);return (a?`Aciertos: ${accTag(a[0],a[1])} · `:'')+`<b>${done?100:stagePct(s)} %</b> hecho`})()}</span></div><div class="bar"><i style="width:${done?100:stagePct(s)}%"></i></div>
  <div class="list">${steps.map((x,k)=>{const d=stepDone(s,x.k), cur=ns&&ns.k===x.k;
   return `<button class="li" data-k="${x.k}"><span class="num ${d?'done':cur?'cur':''}">${d?'✓':k+1}</span><span class="t">${esc(x.t)}</span><span class="r" style="text-align:right">${(()=>{const a=((R.acc||{})[s]||{})[x.k];if(a)return `${accTag(a[0],a[1])}<br><small>${fmtN(a[0])}/${a[1]} · ↻</small>`;return d?'Hecho<br><small>↻ repetir</small>':cur?'Siguiente':''})()}</span></button>`}).join('')}</div>
@@ -518,7 +532,7 @@ function qGram(box,cb){
 }
 // «¿Qué respondes?»: preguntas de Holandés MHB + pares de los diálogos de las situaciones
 const RESP=[...XDIA.map(d=>({s:d[1],q:d[2],qe:d[3],a:d[4],ae:d[5],w:[d[6],d[7]]})),
- ...SITS.flatMap(x=>x.dialog.map((d,i)=>(d[0]==='B'&&i>0&&x.dialog[i-1][0]==='A')?{s:x.title,q:x.dialog[i-1][1],qe:x.dialog[i-1][2],a:d[1],ae:d[2],sit:x.id}:null).filter(Boolean))];
+ ...SITS_ALL.flatMap(x=>x.dialog.map((d,i)=>(d[0]==='B'&&i>0&&x.dialog[i-1][0]==='A')?{s:x.title,q:x.dialog[i-1][1],qe:x.dialog[i-1][2],a:d[1],ae:d[2],sit:x.id}:null).filter(Boolean))];
 function qResp(box,cb){
  const r=RESP[Math.random()*RESP.length|0];
  const wrong=r.w||shuffle(RESP.filter(o=>o.sit&&o.sit!==r.sit&&o.a!==r.a)).slice(0,2).map(o=>o.a);
@@ -629,7 +643,7 @@ function cardSession(box,items,{onEnd,shuffled,dirSel,key}={}){
 }
 
 // ================= Explorar =================
-const CAT_ALL=[{id:'top',name:'Las 500 más frecuentes',n:500},...CATS.map(c=>({id:c.id,name:c.name,n:c.items.length})),
+const CAT_ALL=[{id:'top',name:'Las 500 más frecuentes',n:500},{id:'top2',name:`Palabras 501–${500+TOP2W.length} (Ruta 2)`,n:TOP2W.length},...CATS.map(c=>({id:c.id,name:c.name,n:c.items.length})),
  ...Object.keys(XTHN).map(k=>({id:'x-'+k,name:XTHN[k],n:XW.filter(w=>w.cat==='x-'+k).length})).filter(c=>c.n),
  {id:'x-verbos',name:'Más verbos',n:XV.length},{id:'x-frases',name:'Frases extra',n:XS.length}];
 function poolFor(id){
@@ -639,7 +653,7 @@ function poolFor(id){
 VIEWS.explore=()=>{
  app.innerHTML=`<input class="f" type="search" id="q" placeholder="Buscar en español o neerlandés"><div id="res"></div>
  <h3>Categorías</h3><div class="list">${CAT_ALL.map(c=>`<button class="li" data-cat="${c.id}"><span class="t">${esc(c.name)}</span><span class="r">${c.n}</span></button>`).join('')}</div>
- <h3>Situaciones</h3><div class="list">${SITS.map(x=>`<button class="li" data-sit="${x.id}"><span class="emo">${x.icon}</span><span class="t">${esc(x.title)}</span></button>`).join('')}</div>
+ <h3>Situaciones</h3><div class="list">${SITS_ALL.map(x=>`<button class="li" data-sit="${x.id}"><span class="emo">${x.icon}</span><span class="t">${esc(x.title)}</span></button>`).join('')}</div>
  <h3>Tuyas</h3><div class="list"><button class="li" data-cat="favs"><span class="t">Favoritas</span><span class="r">${favs.size}</span></button><button class="li" data-cat="fails"><span class="t">Fallos por repasar</span><span class="r">${fails.size}</span></button></div>`;
  app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>go('cat',b.dataset.cat));
  app.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>go('sit',b.dataset.sit));
@@ -658,7 +672,7 @@ VIEWS.cat=id=>{
 
 // ================= Situaciones =================
 VIEWS.sit=id=>{
- const x=SITS.find(s=>s.id===id);
+ const x=SITS_ALL.find(s=>s.id===id);
  app.innerHTML=`<button class="back">‹ Explorar</button><h2>${x.icon} ${esc(x.title)}</h2><div id="sx" style="margin-top:12px"></div>`;
  app.querySelector('.back').onclick=()=>go('explore');
  renderSituation(x,$('#sx'));
@@ -699,15 +713,16 @@ function runSitDrill(D,box,onEnd){
 // ================= Lecciones =================
 VIEWS.lessons=()=>{
  app.innerHTML=`<h2>Lecciones</h2><p class="sub">Gramática mínima. Cada una con práctica. También aparecen dentro de la ruta.</p>
- <div class="list">${LESSONS.map((l,i)=>`<button class="li" data-l="${l.id}"><span class="num">${i+1}</span><span class="t">${esc(l.title)}</span></button>`).join('')}</div>`;
+ <h3>Ruta 1</h3><div class="list">${LESSONS.map((l,i)=>`<button class="li" data-l="${l.id}"><span class="num">${i+1}</span><span class="t">${esc(l.title)}</span></button>`).join('')}</div>
+ <h3>Ruta 2</h3><div class="list">${LESSONS2.map((l,i)=>`<button class="li" data-l="${l.id}"><span class="num">${LESSONS.length+i+1}</span><span class="t">${esc(l.title)}</span></button>`).join('')}</div>`;
  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go('lesson',b.dataset.l));
 };
 VIEWS.lesson=id=>{
- const l=LESSONS.find(x=>x.id===id), idx=LESSONS.indexOf(l);
+ const LL=[...LESSONS,...LESSONS2], l=LL.find(x=>x.id===id), idx=LL.indexOf(l);
  app.innerHTML=`<button class="back">‹ Lecciones</button><h2>${esc(l.title)}</h2><div id="lb" style="margin-top:12px"></div>
- <div class="row">${idx>0?'<button class="btn sec" id="lp">Anterior</button>':''}${idx<LESSONS.length-1?'<button class="btn sec" id="ln">Siguiente</button>':''}</div>`;
+ <div class="row">${idx>0?'<button class="btn sec" id="lp">Anterior</button>':''}${idx<LL.length-1?'<button class="btn sec" id="ln">Siguiente</button>':''}</div>`;
  app.querySelector('.back').onclick=()=>go('lessons');
- const lp=$('#lp'),ln=$('#ln'); if(lp)lp.onclick=()=>go('lesson',LESSONS[idx-1].id); if(ln)ln.onclick=()=>go('lesson',LESSONS[idx+1].id);
+ const lp=$('#lp'),ln=$('#ln'); if(lp)lp.onclick=()=>go('lesson',LL[idx-1].id); if(ln)ln.onclick=()=>go('lesson',LL[idx+1].id);
  renderLesson(l,$('#lb'));
 };
 function renderLesson(l,box,onDrillEnd){
@@ -770,7 +785,7 @@ VIEWS.practice=()=>{
 const INTRO=[
  {em:'🌷',t:'Welkom!',nl:'Bienvenido',body:`<p>Tu compañero para defenderte en neerlandés en Ámsterdam. Funciona <b>sin conexión</b> y a tu ritmo.</p>
   <button class="say" data-isay="Welkom in Amsterdam! Veel plezier.">${SPK} Welkom in Amsterdam!</button>
-  <ul><li>📚 <b>Las 500 palabras más usadas</b>: cerca del 65 % de lo que vas a leer y oír.</li>
+  <ul><li>📚 <b>Las palabras más usadas</b>: las 500 primeras (cerca del 65 % de lo que vas a leer y oír) y luego más en la Ruta 2.</li>
   <li>💬 <b>12 situaciones reales</b>: tren, hotel, bar, súper, de visita en una casa…</li>
   <li>🎓 <b>12 lecciones</b> de gramática mínima, sin agobios.</li></ul>`},
  {em:'🧭',t:'Tu ruta',nl:'Stap voor stap · paso a paso',body:`<p><b>20 etapas</b> de unos 20 minutos. Pulsa <b>Continuar</b> y la app te dice qué toca.</p>
@@ -813,8 +828,8 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 function showSplash(){
  const h=new Date().getHours();
  const [hi,es]=h<6?['Goedenacht!','¡Buenas noches!']:h<12?['Goedemorgen!','¡Buenos días!']:h<18?['Goedemiddag!','¡Buenas tardes!']:['Goedenavond!','¡Buenas noches!'];
- const done=R.done.length, learned=Math.min(done*WPS,500);
- const pg=done===0?'Tu ruta empieza hoy · 20 etapas':done===NST?'¡Ruta completada! 🎉':`Etapa ${R.cur+1} de ${NST} · ${learned} palabras`;
+ const done=R.done.length, learned=R.done.reduce((a,i)=>a+(STAGES[i]?STAGES[i].words.length:0),0);
+ const pg=done===0?`Tu ruta empieza hoy · ${NST} etapas`:done===NST?'¡Ruta completada! 🎉':`Etapa ${R.cur+1} de ${NST} · ${learned} palabras`;
  const el=document.createElement('div'); el.className='splash';
  el.innerHTML=`<div class="em">🌷</div><h1>Amsterdam</h1><div class="hi">${hi}</div><div class="hies">${es}</div><div class="pg">${pg}</div><div class="brand">MHB SOLUTIONS</div>`;
  document.body.appendChild(el);

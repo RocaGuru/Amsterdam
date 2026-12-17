@@ -1,7 +1,7 @@
 // MHB Solutions · Amsterdam — funcionamiento sin conexión
 // Al cambiar la versión, el móvil descarga todo de nuevo (sin usar la caché del navegador).
-const CACHE = 'amsterdam-v17';
-const FILES = ['./', 'index.html', 'data.js', 'lessons.js', 'top.js', 'situations.js', 'examples.js', 'extra.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
+const CACHE = 'amsterdam-v20';
+const FILES = ['./', 'index.html', 'data.js', 'lessons.js', 'top.js', 'situations.js', 'examples.js', 'extra.js', 'top2.js', 'situations2.js', 'lessons2.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
